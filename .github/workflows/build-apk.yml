@@ -42,6 +42,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          find node_modules android -name "*.gradle" -exec sed -i 's/VERSION_21/VERSION_17/g' {} +
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
