@@ -3,33 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1220" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Thi Đường Trường GPS — TT 12/2025 & TT 108/2026</title>
+  <meta name="theme-color" content="#030a16" />
+  <title>BT Đường Trường — Giả lập máy chấm điểm GPS</title>
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #111b2e;
-      --panel-2: #18253d;
-      --border: #263654;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.14);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.16);
-      --orange: #f97316;
-      --orange-bg: rgba(249, 115, 22, 0.18);
+      --bg: #030a16;
+      --panel: #061224;
+      --btn-bg: #091a30;
+      --cyan: #00d2e8;
+      --cyan-dim: #0c586d;
       --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.18);
-      --blue: #38bdf8;
-      --blue-bg: rgba(56, 189, 248, 0.15);
-      --radius: 14px;
+      --yellow: #eab308;
+      --orange: #ff5722;
+      --green: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
     html, body {
       margin: 0;
@@ -42,732 +37,590 @@
     }
 
     .app {
-      max-width: 1280px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: calc(10px + env(safe-area-inset-top)) 10px calc(18px + env(safe-area-inset-bottom));
+      padding: calc(8px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    /* Top bar */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 12px;
+    @media (min-width: 780px) {
+      .app {
+        max-width: 960px;
+      }
+      .cockpit-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        align-items: start;
+      }
     }
 
-    .brand {
+    .cockpit-body {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
     }
 
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.2;
-      letter-spacing: 0.2px;
-    }
-
-    .brand .sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .mode-switch {
+    /* HEADER */
+    .header {
       display: flex;
-      gap: 6px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px;
     }
 
-    .mode-btn {
-      border: none;
-      background: transparent;
+    .mode-pill {
+      background: #0a1f36;
+      border: 1.5px solid var(--cyan-dim);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-pill:active { transform: scale(0.96); }
+
+    .header-center {
+      text-align: center;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-retry-top {
+      background: #0b1b30;
+      border: 1.5px solid #2b4566;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-retry-top:active { transform: scale(0.96); background: #142b47; }
+
+    /* TELEMETRY LED BAR */
+    .led-bar {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      align-items: center;
+      background: #050f1f;
+      border: 1.5px solid var(--cyan-dim);
+      border-radius: 12px;
+      padding: 10px 10px;
+      box-shadow: inset 0 0 18px rgba(0, 210, 232, 0.08);
+    }
+
+    .led-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .led-item.clickable {
+      cursor: pointer;
+      position: relative;
+    }
+
+    .led-icon {
+      font-size: 16px;
+      opacity: 0.78;
+    }
+
+    .led-score {
+      font-family: "Courier New", Consolas, ui-monospace, monospace;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ef4444;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+      line-height: 1;
+    }
+
+    .led-score.ok {
+      color: #f85149;
+    }
+
+    .led-time, .led-dist {
+      font-family: "Courier New", Consolas, ui-monospace, monospace;
+      font-size: 26px;
+      font-weight: 800;
+      color: #e2e8f0;
+      line-height: 1;
+    }
+
+    .led-unit {
+      font-size: 13px;
       color: var(--muted);
       font-weight: 700;
-      font-size: 12px;
-      padding: 7px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: 0.15s;
+      margin-left: 1px;
     }
 
-    .mode-btn.active {
-      background: #2563eb;
-      color: #fff;
-    }
-
-    .quick-toggles {
+    .gps-mini {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
       align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 4px;
+      margin-top: -4px;
     }
 
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+    .gps-mini span {
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
 
-    .pill-btn.on {
-      border-color: var(--green);
-      background: var(--green-bg);
-      color: #86efac;
+    .mini-link {
+      color: var(--cyan);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(0, 210, 232, 0.09);
     }
 
-    .pill-btn.warn {
-      border-color: var(--amber);
-      background: var(--amber-bg);
-      color: #fde68a;
-    }
-
-    /* Main responsive layout: 1 column portrait, 2 columns landscape/tablet */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 820px) {
-      .main-grid {
-        grid-template-columns: 400px 1fr;
-        align-items: start;
-      }
-      .left-col {
-        position: sticky;
-        top: 10px;
-      }
-    }
-
-    .col {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .card {
+    /* PANEL BOX */
+    .chip-box {
       background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
+      border: 1.5px solid var(--cyan);
+      border-radius: 14px;
+      padding: 9px 8px 10px;
+      box-shadow: 0 0 14px rgba(0, 210, 232, 0.12);
     }
 
-    .card-title {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      margin: 0 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* Score & Telemetry */
-    .score-hero {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      align-items: stretch;
-    }
-
-    .score-box {
-      background: var(--bg);
-      border: 2px solid var(--green);
-      border-radius: 12px;
-      padding: 10px;
+    .chip-box-title {
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .score-box.warn { border-color: var(--amber); }
-    .score-box.fail { border-color: var(--red); background: rgba(239, 68, 68, 0.08); }
-
-    .score-label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .score-val {
-      font-size: 56px;
-      line-height: 1;
+      font-size: 13px;
       font-weight: 900;
-      color: var(--green);
-      margin: 4px 0;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .score-box.warn .score-val { color: var(--amber); }
-    .score-box.fail .score-val { color: var(--red); }
-
-    .score-status {
-      display: inline-block;
-      margin: 0 auto;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--green-bg);
-      color: #86efac;
-    }
-
-    .score-box.warn .score-status { background: var(--amber-bg); color: #fde68a; }
-    .score-box.fail .score-status { background: var(--red-bg); color: #fca5a5; }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .metric {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 9px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .metric .m-lbl {
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--cyan);
       text-transform: uppercase;
+      margin: 0 0 9px;
     }
 
-    .metric .m-val {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      margin-top: 2px;
-    }
-
-    .metric .m-sub {
-      font-size: 10px;
-      color: var(--blue);
-      margin-top: 1px;
-    }
-
-    /* Progress bar */
-    .progress-wrap {
-      margin-top: 10px;
-    }
-
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 5px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .progress-bar {
-      height: 10px;
-      background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #0284c7, #22c55e);
-      transition: width 0.25s linear;
-    }
-
-    /* Command banner */
-    .cmd-banner {
-      margin-top: 10px;
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(37, 99, 235, 0.12));
-      border: 1px solid #0284c7;
-      border-radius: 11px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .cmd-banner.danger {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--red);
-      animation: pulseBorder 1s infinite;
-    }
-
-    @keyframes pulseBorder {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
-      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
-    }
-
-    .cmd-text-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      color: var(--blue);
-      font-weight: 800;
-    }
-
-    .cmd-banner.danger .cmd-text-label { color: #fca5a5; }
-
-    .cmd-text {
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    .start-timer {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 5px 9px;
-      border-radius: 8px;
-      background: var(--amber-bg);
-      color: #fde68a;
-      border: 1px solid var(--amber);
-      white-space: nowrap;
-      display: none;
-    }
-
-    /* Primary Action Buttons */
-    .action-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .action-row-3 {
+    /* FAULT BUTTONS GRID */
+    .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 11px;
-      padding: 12px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.08s ease, opacity 0.15s;
-    }
-
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-start { background: linear-gradient(135deg, #16a34a, #15803d); }
-    .btn-stop { background: linear-gradient(135deg, #dc2626, #b91c1c); }
-    .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); }
-    .btn-slate { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
-    .btn-danger-cmd { background: linear-gradient(135deg, #e11d48, #be123c); }
-
-    /* Voice Command Quick Grid */
-    .voice-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
       gap: 7px;
     }
 
-    .voice-btn {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
     }
 
-    .voice-btn:active { transform: scale(0.97); background: #223455; }
-    .voice-btn.hazard {
-      border-color: var(--red);
-      background: var(--red-bg);
+    .f-btn {
+      background: var(--btn-bg);
+      border-radius: 9px;
+      padding: 8px 6px;
+      min-height: 54px;
+      color: #f1f5f9;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .f-btn:active {
+      transform: scale(0.95);
+      background: #132c4c;
+    }
+
+    .f-btn.b-red {
+      border: 1.5px solid #dc2626;
       color: #fecaca;
     }
 
-    /* GPS Simulator Box */
-    .sim-box {
-      display: none;
-      margin-top: 10px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px dashed var(--amber);
-      border-radius: 10px;
-      padding: 10px;
+    .f-btn.b-yellow {
+      border: 1.5px solid #eab308;
+      color: #fef9c3;
     }
 
-    .sim-box.show { display: block; }
-
-    .sim-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fde68a;
+    .f-btn.b-orange {
+      border: 1.5px solid #f97316;
+      color: #ffedd5;
     }
 
-    .sim-box input[type="range"] {
-      width: 100%;
-      margin-top: 8px;
-      accent-color: var(--amber);
+    .f-btn.b-cyan {
+      border: 1.5px solid #0ea5e9;
+      color: #e0f2fe;
     }
 
-    /* Fault buttons */
-    .fault-group {
-      margin-bottom: 12px;
-    }
-
-    .fault-group:last-child { margin-bottom: 0; }
-
-    .fault-header {
-      font-size: 11px;
+    .f-btn.b-green {
+      border: 1.5px solid #22c55e;
+      color: #dcfce7;
       font-weight: 800;
-      text-transform: uppercase;
-      margin-bottom: 7px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .fh-5 { color: #fbbf24; }
-    .fh-10 { color: #fb923c; }
-    .fh-dq { color: #f87171; }
-
-    .fault-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
+    .f-btn.b-dim {
+      border: 1.5px solid #334155;
+      color: #94a3b8;
     }
 
-    @media (min-width: 560px) {
-      .fault-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .fault-btn {
-      border-radius: 10px;
-      padding: 10px 8px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 4px;
-      min-height: 58px;
-      transition: transform 0.08s;
-    }
-
-    .fault-btn:active { transform: scale(0.96); }
-
-    .fault-btn .f-name {
-      font-size: 12px;
+    .f-btn.b-undo {
+      border: 1.5px dashed #38bdf8;
+      color: #7dd3fc;
       font-weight: 700;
-      line-height: 1.25;
-      color: var(--text);
     }
 
-    .fault-btn .f-pts {
-      font-size: 11px;
+    .f-btn:disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .f-btn.hit {
+      animation: hitFlash 0.35s ease;
+    }
+
+    @keyframes hitFlash {
+      0% { background: rgba(239, 68, 68, 0.55); }
+      100% { background: var(--btn-bg); }
+    }
+
+    /* STAGE CIRCLES (XP, TS, GS, KT) */
+    .stage-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 6px 0 4px;
+    }
+
+    .stage-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid #1e293b;
+      background: #273242;
+      color: #64748b;
+      font-size: 16px;
       font-weight: 900;
-    }
-
-    .f5 {
-      background: var(--amber-bg);
-      border: 1px solid rgba(245, 158, 11, 0.55);
-    }
-    .f5 .f-pts { color: #fbbf24; }
-
-    .f10 {
-      background: var(--orange-bg);
-      border: 1px solid rgba(249, 115, 22, 0.65);
-    }
-    .f10 .f-pts { color: #fb923c; }
-
-    .fdq {
-      background: var(--red-bg);
-      border: 1px solid rgba(239, 68, 68, 0.7);
-    }
-    .fdq .f-pts { color: #fca5a5; }
-
-    /* 12-exercise list */
-    .ex-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px;
-    }
-
-    @media (min-width: 600px) {
-      .ex-list { grid-template-columns: 1fr 1fr; }
-    }
-
-    .ex-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .ex-item.done {
-      border-color: var(--green);
-      background: var(--green-bg);
-    }
-
-    .ex-item.na {
-      border-color: #64748b;
-      background: rgba(100, 116, 139, 0.16);
-      opacity: 0.75;
-    }
-
-    .ex-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .ex-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--panel-2);
+      letter-spacing: 0.5px;
       display: grid;
       place-items: center;
-      font-size: 11px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .ex-item.done .ex-num { background: var(--green); color: #052e16; }
-
-    .ex-title {
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .ex-na-btn {
-      border: 1px solid #475569;
-      background: var(--panel-2);
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 700;
-      padding: 4px 7px;
-      border-radius: 7px;
       cursor: pointer;
-      flex-shrink: 0;
+      transition: all 0.18s ease;
+      box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35);
     }
 
-    .ex-item.na .ex-na-btn {
-      border-color: #94a3b8;
+    .stage-circle:active { transform: scale(0.93); }
+
+    .stage-circle.ready {
+      background: #cbd5e1;
+      color: #0f172a;
+      border-color: #e2e8f0;
+    }
+
+    .stage-circle.done {
+      background: #facc15;
+      color: #1c1917;
+      border-color: #fef08a;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+    }
+
+    .stage-circle.active {
+      background: #ff5722;
+      color: #ffffff;
+      border-color: #ffab91;
+      box-shadow: 0 0 18px rgba(255, 87, 34, 0.72);
+      transform: scale(1.06);
+    }
+
+    .stage-circle.hazard-circle {
+      background: #7f1d1d;
+      color: #fecaca;
+      border-color: #ef4444;
+      font-size: 20px;
+    }
+
+    .stage-circle.hazard-circle.active {
+      background: #dc2626;
       color: #fff;
-      background: #475569;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
     }
 
-    /* Hazard Checklist Box */
-    .hazard-box {
-      display: none;
-      margin-top: 8px;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid var(--red);
-      border-radius: 10px;
-      padding: 10px;
-    }
-
-    .hazard-box.show { display: block; }
-
-    .hazard-box h4 {
-      margin: 0 0 8px;
-      font-size: 12px;
-      color: #fca5a5;
-      text-transform: uppercase;
-    }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-
-    .check-row input { width: 17px; height: 17px; accent-color: var(--green); }
-
-    /* Log */
-    .log-list {
-      max-height: 210px;
-      overflow-y: auto;
+    /* BIG START BUTTON (PRE-EXAM) */
+    .start-wrap {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 8px 10px;
     }
 
-    .log-empty {
+    .btn-big-start {
+      width: 68%;
+      max-width: 260px;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #43a047, #2e7d32);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(46, 125, 50, 0.45);
+    }
+
+    .btn-big-start:active { transform: scale(0.96); }
+
+    .start-tip {
       font-size: 12px;
       color: var(--muted);
       text-align: center;
-      padding: 14px 6px;
     }
 
-    .log-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
+    /* STAGE TITLE */
+    .stage-heading {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin: 2px 0 4px;
+      letter-spacing: 0.3px;
     }
 
-    .log-meta { font-size: 10px; color: var(--muted); }
-    .log-pts { font-weight: 900; white-space: nowrap; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 99;
+    .stage-heading span {
+      color: #ffffff;
     }
 
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .modal h2 {
-      margin: 0 0 12px;
-      font-size: 17px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .form-grid {
+    /* SOUND EFFECT BUTTONS (TING TON / TUNE) */
+    .sfx-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(0, 210, 232, 0.25);
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field.full { grid-column: 1 / -1; }
-
-    .field label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .field input, .field select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 10px;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .report-preview {
-      background: var(--bg);
-      border: 1px solid var(--border);
+    .sfx-btn {
+      background: #07192d;
+      border: 1.5px solid #22c55e;
+      color: #e2e8f0;
       border-radius: 10px;
-      padding: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sfx-btn.tune {
+      border-color: #eab308;
+    }
+
+    .sfx-btn:active { transform: scale(0.96); background: #102a46; }
+
+    /* SIMULATOR BAR */
+    .sim-bar {
+      display: none;
+      background: rgba(234, 179, 8, 0.1);
+      border: 1px dashed var(--yellow);
+      border-radius: 10px;
+      padding: 8px 10px;
       font-size: 12px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      max-height: 250px;
+      color: #fef08a;
+    }
+
+    .sim-bar.show { display: block; }
+
+    .sim-bar input[type="range"] {
+      width: 100%;
+      margin-top: 6px;
+      accent-color: var(--yellow);
+    }
+
+    /* 12-EXERCISE COMPACT CHIPS (5KM MODE) */
+    .ex-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ex-chip {
+      background: #08172b;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .ex-chip.done {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.15);
+      color: #bbf7d0;
+    }
+
+    .ex-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #132c4c;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .ex-chip.done .ex-num {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    /* MODAL (PASS / FAIL — ZERO ADS!) */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #0d1626;
+      border: 1.5px solid #263954;
+      border-radius: 16px;
+      padding: 20px 16px 16px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .modal-icon.fail {
+      border: 3px solid #ef4444;
+      color: #ef4444;
+    }
+
+    .modal-icon.pass {
+      border: 3px solid #22c55e;
+      color: #22c55e;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+
+    .modal-log {
+      background: #060d19;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      max-height: 140px;
       overflow-y: auto;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .m-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .m-btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .m-btn-secondary {
+      background: #1e293b;
+      color: #e2e8f0;
     }
 
     .toast {
       position: fixed;
       bottom: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #1e293b;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      border: 1px solid var(--cyan);
       color: #fff;
-      border: 1px solid #38bdf8;
-      padding: 9px 14px;
-      border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
       opacity: 0;
       pointer-events: none;
       transition: 0.2s;
@@ -784,215 +637,119 @@
 </head>
 <body>
   <div class="app">
-    <!-- TOP BAR -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-badge">GPS</div>
-        <div>
-          <h1>MÁY CHẤM ĐIỂM ĐƯỜNG TRƯỜNG</h1>
-          <div class="sub">Giả lập sát hạch xe thật • TT 12/2025 &amp; TT 108/2026</div>
-        </div>
+    <!-- HEADER -->
+    <header class="header">
+      <button id="btnMode" class="mode-pill" onclick="toggleMode()">2 KM ▾</button>
+      <div class="header-center" onclick="cycleLicenseClass()">
+        <div class="header-title">BT ĐƯỜNG TRƯỜNG</div>
+        <div id="headerSub" class="header-sub">Thi thử - Hạng B (TT 12/2025)</div>
       </div>
-
-      <div class="mode-switch">
-        <button id="btnMode2km" class="mode-btn active" onclick="setMode('2km')">2 KM (TT 12/2025)</button>
-        <button id="btnMode5km" class="mode-btn" onclick="setMode('5km')">5 KM • 12 BÀI (TT 108/2026)</button>
-      </div>
-
-      <div class="quick-toggles">
-        <button id="btnSound" class="pill-btn on" onclick="toggleSound()">🔊 Loa: BẬT</button>
-        <button id="btnWake" class="pill-btn" onclick="toggleWakeLock()">💡 Giữ sáng</button>
-        <button id="btnSim" class="pill-btn" onclick="toggleSimMode()">🧪 Giả lập GPS</button>
-      </div>
+      <button class="btn-retry-top" onclick="resetExam()">THI LẠI</button>
     </header>
 
-    <!-- MAIN 2-COLUMN DASHBOARD -->
-    <div class="main-grid">
-      <!-- LEFT COLUMN: TELEMETRY & COMMANDS -->
-      <div class="col left-col">
-        <section class="card">
-          <div class="card-title">
-            <span>ĐỒNG HỒ SÁT HẠCH</span>
-            <span id="gpsBadge" style="color:#94a3b8">GPS: Chờ bắt đầu</span>
-          </div>
-
-          <div class="score-hero">
-            <div id="scoreBox" class="score-box">
-              <div class="score-label">ĐIỂM HIỆN TẠI</div>
-              <div id="scoreVal" class="score-val">100</div>
-              <div id="scoreStatus" class="score-status">SẴN SÀNG</div>
-            </div>
-
-            <div class="metrics-grid">
-              <div class="metric">
-                <div class="m-lbl">Tốc độ</div>
-                <div class="m-val"><span id="speedVal">0</span></div>
-                <div class="m-sub">km/h</div>
-              </div>
-              <div class="metric">
-                <div class="m-lbl">Thời gian</div>
-                <div class="m-val" id="timeVal">00:00</div>
-                <div class="m-sub" id="modeHint">Tối thiểu 2 km</div>
-              </div>
-              <div class="metric" style="grid-column: 1 / -1;">
-                <div class="m-lbl">Quãng đường đã chạy</div>
-                <div class="m-val"><span id="distVal">0</span> <span style="font-size:13px;color:#94a3b8">/ <span id="targetDistText">2.000</span> m</span></div>
-                <div class="m-sub" id="accText">Độ chính xác GPS: --</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="progress-wrap">
-            <div class="progress-meta">
-              <span id="progressLabel">Tiến độ quãng đường</span>
-              <span id="progressPct">0%</span>
-            </div>
-            <div class="progress-bar">
-              <div id="progressFill" class="progress-fill"></div>
-            </div>
-          </div>
-
-          <div id="cmdBanner" class="cmd-banner">
-            <div>
-              <div class="cmd-text-label">Hiệu lệnh sát hạch viên</div>
-              <div id="cmdText" class="cmd-text">Bấm "BẮT ĐẦU THI" khi xe vào vị trí xuất phát</div>
-            </div>
-            <div id="startTimer" class="start-timer">Xuất phát: 0s</div>
-          </div>
-
-          <!-- Simulator controls -->
-          <div id="simBox" class="sim-box">
-            <div class="sim-row">
-              <span>🧪 Chế độ Giả lập GPS (Test tại nhà)</span>
-              <span>Tốc độ: <strong id="simSpeedLabel">30</strong> km/h</span>
-            </div>
-            <input id="simSlider" type="range" min="0" max="65" step="5" value="30" oninput="updateSimSpeed(this.value)" />
-          </div>
-
-          <div class="action-row">
-            <button id="btnStart" class="btn btn-start" onclick="toggleExam()">▶ BẮT ĐẦU THI</button>
-            <button id="btnReport" class="btn btn-blue" onclick="openReport()">📋 BIÊN BẢN</button>
-          </div>
-          <div class="action-row-3">
-            <button id="btnUndo" class="btn btn-slate" onclick="undoLastFault()" disabled>↩ Hoàn tác</button>
-            <button class="btn btn-slate" onclick="testSpeaker()">🔊 Thử loa</button>
-            <button class="btn btn-slate" onclick="resetExam()">🔄 Làm lại</button>
-          </div>
-        </section>
-
-        <!-- Manual Voice Commands -->
-        <section class="card">
-          <div class="card-title">
-            <span>PHÁT HIỆU LỆNH GIỌNG NÓI</span>
-            <span style="font-weight:600;font-size:11px">Chạm để đọc lệnh</span>
-          </div>
-          <div class="voice-grid">
-            <button class="voice-btn" onclick="issueCommand('Bắt đầu thi. Xin mời xuất phát!', 'Xuất phát')">🚦 Xuất phát</button>
-            <button class="voice-btn" onclick="issueCommand('Tăng số, tăng tốc độ!', 'Tăng số tăng tốc')">⬆ Tăng số tăng tốc</button>
-            <button class="voice-btn" onclick="issueCommand('Giảm số, giảm tốc độ!', 'Giảm số giảm tốc')">⬇ Giảm số giảm tốc</button>
-            <button class="voice-btn hazard" onclick="triggerHazard()">🚨 Tình huống nguy hiểm</button>
-            <button class="voice-btn" onclick="issueCommand('Chuẩn bị tấp lề phải, kết thúc bài thi!', 'Kết thúc bài thi')" style="grid-column: 1 / -1;">🏁 Kết thúc bài thi</button>
-          </div>
-
-          <!-- Hazard Checklist for Ex 9 -->
-          <div id="hazardBox" class="hazard-box">
-            <h4>🚨 Checklist Bài 9 — Tình huống nguy hiểm (TT 108/2026)</h4>
-            <label class="check-row"><input type="checkbox" /> Tấp lề an toàn, xe không bị tắt máy / giật mạnh</label>
-            <label class="check-row"><input type="checkbox" /> Bật đèn cảnh báo nguy hiểm (Hazard)</label>
-            <label class="check-row"><input type="checkbox" /> Về số N / P và kéo phanh tay</label>
-            <label class="check-row"><input type="checkbox" /> Quan sát gương, mở hé cửa kiểm tra an toàn phía sau</label>
-            <label class="check-row"><input type="checkbox" /> Xuống xe đặt biển cảnh báo phía sau tối thiểu 20 m</label>
-            <div style="display:flex;gap:8px;margin-top:8px;">
-              <button class="btn btn-start" style="flex:1;padding:8px;font-size:12px" onclick="finishHazard(true)">✅ Hoàn thành Bài 9</button>
-              <button class="btn btn-stop" style="flex:1;padding:8px;font-size:12px" onclick="finishHazard(false)">⛔ Không dừng / Không đặt cảnh báo</button>
-            </div>
-          </div>
-        </section>
+    <!-- TELEMETRY LED BAR -->
+    <section class="led-bar">
+      <div class="led-item">
+        <span class="led-icon" style="color:#ef4444;font-weight:900;">đ</span>
+        <span id="scoreVal" class="led-score">100</span>
       </div>
+      <div class="led-item">
+        <span class="led-icon">⏱</span>
+        <span id="timeVal" class="led-time">00:00</span>
+      </div>
+      <div class="led-item clickable" onclick="toggleSimMode()" title="Bấm để bật/tắt Giả lập GPS">
+        <span class="led-icon">🛣</span>
+        <span id="distVal" class="led-dist">0</span><span class="led-unit">m</span>
+      </div>
+    </section>
 
-      <!-- RIGHT COLUMN: FAULTS, 12 EXERCISES & LOG -->
-      <div class="col">
-        <!-- FAULT BUTTONS -->
-        <section class="card">
-          <div class="card-title">
-            <span>BẢNG BẤM TRỪ ĐIỂM SÁT HẠCH</span>
-            <span id="faultCountBadge" style="color:#fbbf24">0 lỗi</span>
-          </div>
+    <div class="gps-mini">
+      <span id="gpsStatus">📡 GPS sẵn sàng • 0 km/h</span>
+      <span class="mini-link" id="btnSimToggle" onclick="toggleSimMode()">🧪 Test tại nhà: TẮT</span>
+    </div>
 
-          <!-- -5 POINTS -->
-          <div class="fault-group">
-            <div class="fault-header fh-5">🟡 LỖI TRỪ 5 ĐIỂM (-5đ)</div>
-            <div class="fault-grid" id="gridFault5"></div>
-          </div>
+    <div id="simBar" class="sim-bar">
+      <div style="display:flex;justify-content:space-between;font-weight:700;">
+        <span>🧪 Đang giả lập chạy xe (Test tại nhà)</span>
+        <span><strong id="simSpeedText">30</strong> km/h</span>
+      </div>
+      <input type="range" min="0" max="60" step="5" value="30" oninput="setSimSpeed(this.value)" />
+    </div>
 
-          <!-- -10 POINTS (TT 108/2026) -->
-          <div class="fault-group" id="groupFault10">
-            <div class="fault-header fh-10">🟠 LỖI TRỪ 10 ĐIỂM (-10đ • TT 108/2026)</div>
-            <div class="fault-grid" id="gridFault10"></div>
-          </div>
+    <div class="cockpit-body">
+      <!-- LEFT / TOP: LỖI CHUNG -->
+      <section class="chip-box">
+        <h2 class="chip-box-title">LỖI CHUNG</h2>
+        <div class="grid-3" id="commonFaultGrid">
+          <button class="f-btn b-red" onclick="hitCommon(this,'Không thực hiện hiệu lệnh của SHV',25,'khong_thuc_hien_hl',true)">Không thực hiện hiệu lệnh của sát...</button>
+          <button class="f-btn b-red" onclick="hitCommon(this,'Xe bị choạng lái',25,'choang_lai',true)">Xe choạng lái</button>
+          <button class="f-btn b-red" onclick="hitCommon(this,'Xử lý tình huống không hợp lý',25,'xu_ly_tinh_huong',true)">Xử lý tình huống không hợp lý gây t...</button>
 
-          <!-- DISQUALIFICATION -->
-          <div class="fault-group">
-            <div class="fault-header fh-dq">🔴 LỖI ĐÌNH CHỈ — TRUẤT QUYỀN THI</div>
-            <div class="fault-grid" id="gridFaultDQ"></div>
-          </div>
-        </section>
+          <button class="f-btn b-yellow" onclick="hitCommon(this,'Vi phạm quy tắc giao thông đường bộ',5,'vi_pham_qtgt',false)">Vi phạm quy tắc giao thông đường... (-5)</button>
+          <button class="f-btn b-yellow" onclick="hitCommon(this,'Xe bị rung giật mạnh',5,'rung_giat',false)">Xe bị rung giật mạnh (-5)</button>
+          <button class="f-btn b-yellow" onclick="hitCommon(this,'Xe chết máy',5,'chet_may',false)">Xe chết máy (-5)</button>
 
-        <!-- 12 EXERCISES PANEL (5KM MODE) -->
-        <section class="card hidden" id="panelExercises">
-          <div class="card-title">
-            <span>TIẾN ĐỘ 12 BÀI SÁT HẠCH (TT 108/2026)</span>
-            <span id="exProgressBadge" style="color:#22c55e">0 / 12 bài</span>
-          </div>
-          <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">
-            Chạm vào từng bài để đánh dấu hoàn thành. Bài 3 và Bài 11 có thể chọn <strong>"Tuyến không có"</strong> tùy tuyến đường thực tế.
-          </div>
-          <div class="ex-list" id="exList"></div>
-        </section>
+          <button class="f-btn b-yellow" onclick="hitCommon(this,'Quá vòng tua động cơ',5,'qua_vong_tua',false)">Quá vòng tua động cơ (-5)</button>
+          <button class="f-btn b-yellow" onclick="hitCommon(this,'Sử dụng tay số không phù hợp',2,'sai_so',false)">Sử dụng tay số không phù hợp (-2)</button>
+          <button id="btnUndo" class="f-btn b-undo" onclick="undoLast()" disabled>↩ Hoàn tác lỗi</button>
+        </div>
+      </section>
 
-        <!-- REALTIME LOG -->
-        <section class="card">
-          <div class="card-title">
-            <span>NHẬT KÝ CHẤM ĐIỂM</span>
-            <span id="logCountText">0 sự kiện</span>
-          </div>
-          <div id="logList" class="log-list">
-            <div class="log-empty">Chưa ghi nhận lỗi nào.</div>
-          </div>
-        </section>
+      <!-- RIGHT / BOTTOM: STAGE CIRCLES & CONTEXT FAULTS -->
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <!-- 4 (or 5) STAGE CIRCLES -->
+        <div class="stage-row">
+          <button id="cXP" class="stage-circle" onclick="selectStage('XP')">XP</button>
+          <button id="cTS" class="stage-circle" onclick="selectStage('TS')">TS</button>
+          <button id="cGS" class="stage-circle" onclick="selectStage('GS')">GS</button>
+          <button id="cKT" class="stage-circle" onclick="selectStage('KT')">KT</button>
+          <button id="cTH" class="stage-circle hazard-circle hidden" onclick="triggerHazard()" title="Tình huống nguy hiểm (Bài 9)">🚨</button>
+        </div>
+
+        <!-- PRE-START VIEW -->
+        <div id="preStartWrap" class="start-wrap">
+          <button class="btn-big-start" onclick="startExam()">BẮT ĐẦU</button>
+          <div class="start-tip">Không quảng cáo • Giọng đọc xe chip tiếng Việt 100% offline</div>
+        </div>
+
+        <!-- ACTIVE STAGE PANEL -->
+        <div id="activeStageWrap" class="hidden">
+          <div class="stage-heading">Bài thi: <span id="stageTitleText">XUẤT PHÁT</span></div>
+
+          <section class="chip-box">
+            <!-- Stage-specific fault grid -->
+            <div id="stageFaultGrid" class="grid-3"></div>
+
+            <!-- Extra 5KM 12-exercises strip -->
+            <div id="ex12Wrap" class="hidden">
+              <div style="font-size:11px;color:#00d2e8;font-weight:800;margin-top:10px;display:flex;justify-content:space-between;">
+                <span>TIẾN ĐỘ 12 BÀI (TT 108/2026 — 5 KM)</span>
+                <span id="ex12Count">0/12</span>
+              </div>
+              <div id="ex12List" class="ex-strip"></div>
+            </div>
+
+            <!-- Sound effect buttons: Ting Ton & Tune -->
+            <div class="sfx-row">
+              <button class="sfx-btn" onclick="playTingTon()">Ting Ton</button>
+              <button class="sfx-btn tune" onclick="playTune()">Tune</button>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- REPORT MODAL -->
-  <div id="reportModal" class="modal-backdrop" onclick="if(event.target===this) closeReport()">
-    <div class="modal">
-      <h2>
-        <span>📋 Biên bản kết quả đường trường</span>
-        <button class="pill-btn" onclick="closeReport()">✕ Đóng</button>
-      </h2>
-      <div class="form-grid">
-        <div class="field full">
-          <label>Họ tên học viên</label>
-          <input id="inpStudent" type="text" placeholder="Ví dụ: Nguyễn Văn A" oninput="saveProfile(); renderReportText();" />
-        </div>
-        <div class="field">
-          <label>Hạng sát hạch</label>
-          <select id="inpClass" onchange="saveProfile(); renderReportText();">
-            <option value="B (Số tự động)">B (Số tự động)</option>
-            <option value="B (Số sàn)">B (Số sàn)</option>
-            <option value="C1">C1</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Biển số xe tập</label>
-          <input id="inpPlate" type="text" placeholder="60A-123.45" oninput="saveProfile(); renderReportText();" />
-        </div>
-      </div>
-      <div id="reportPreview" class="report-preview"></div>
-      <div class="action-row">
-        <button class="btn btn-start" onclick="copyReport()">📋 COPY GỬI ZALO</button>
-        <button class="btn btn-slate" onclick="closeReport()">Đóng lại</button>
+  <!-- RESULT MODAL -->
+  <div id="resultModal" class="modal-bg">
+    <div class="modal-card">
+      <div id="modalIcon" class="modal-icon fail">✕</div>
+      <h3 id="modalTitle" class="modal-title">Bạn đã thi trượt</h3>
+      <p id="modalDesc" class="modal-desc">Điểm: 75/100 • Thời gian: 00:24 • 14m</p>
+      <div id="modalLog" class="modal-log"></div>
+      <div class="modal-actions">
+        <button class="m-btn m-btn-secondary" onclick="copyReport()">📋 Copy Zalo</button>
+        <button class="m-btn m-btn-primary" onclick="resetExam()">Thi lại</button>
       </div>
     </div>
   </div>
@@ -1000,83 +757,153 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    /* ================= DATA DEFINITIONS ================= */
-    const FAULTS_5 = [
-      { id: 'belt', name: 'Không thắt dây an toàn / Chưa nhả phanh tay', pts: 5 },
-      { id: 'signal', name: 'Quên xi-nhan / Tắt xi-nhan chậm', pts: 5 },
-      { id: 'start20', name: 'Quá 20s chưa xuất phát / 15m chưa tăng số', pts: 5 },
-      { id: 'stall', name: 'Chết máy / Rung giật / Quá 4000 v/phút', pts: 5 },
-      { id: 'gear', name: 'Tăng/giảm sai số hoặc không đạt tốc độ', pts: 5 },
-      { id: 'speed', name: 'Chạy quá tốc độ / Không giữ khoảng cách', pts: 5 },
-      { id: 'door', name: 'Mở cửa thiếu quan sát gương (Bài 9/12)', pts: 5 },
-      { id: 'other5', name: 'Lỗi thao tác kỹ thuật khác', pts: 5 }
-    ];
+    /* ================= STAGE & DATA DEFINITIONS ================= */
+    const STAGE_CONFIG = {
+      XP: {
+        title: 'XUẤT PHÁT',
+        audio: 'xuat_phat',
+        speech: 'Xuất phát',
+        cols: 3,
+        faults: [
+          { id: 'xp_30s', label: 'Quá 30 giây không xuất phát được', pts: 25, audio: 'qua_30s', fail: true, cls: 'b-dim' },
+          { id: 'xp_xl', label: 'Không bật đèn xi nhan trái (-5)', pts: 5, audio: 'quen_xinhan_trai', fail: false, cls: 'b-yellow' },
+          { id: 'xp_pt', label: 'Không nhả hết phanh tay (-5)', pts: 5, audio: 'quen_phanh_tay', fail: false, cls: 'b-yellow' },
+          { id: 'xp_ts', label: 'Không tăng đúng số, tốc độ theo q... (-5)', pts: 5, audio: 'khong_tang_dung_so_xp', fail: false, cls: 'b-yellow' },
+          { id: 'xp_da', label: 'Không thắt dây an toàn (-5)', pts: 5, audio: 'quen_day_an_toan', fail: false, cls: 'b-yellow' }
+        ]
+      },
+      TS: {
+        title: 'TĂNG SỐ TĂNG TỐC ĐỘ',
+        audio: 'tang_so',
+        speech: 'Tăng số, tăng tốc độ',
+        cols: 2,
+        faults: [
+          { id: 'ts_so', label: 'Không tăng đúng số quy định (-5)', pts: 5, audio: 'khong_tang_so', fail: false, cls: 'b-yellow' },
+          { id: 'ts_td', label: 'Không đạt tốc độ quy định (-5)', pts: 5, audio: 'khong_dat_toc_do', fail: false, cls: 'b-yellow' }
+        ]
+      },
+      GS: {
+        title: 'GIẢM SỐ GIẢM TỐC ĐỘ',
+        audio: 'giam_so',
+        speech: 'Giảm số, giảm tốc độ',
+        cols: 2,
+        faults: [
+          { id: 'gs_so', label: 'Không giảm đúng số quy định (-5)', pts: 5, audio: 'khong_giam_so', fail: false, cls: 'b-yellow' },
+          { id: 'gs_td', label: 'Không đạt tốc độ quy định (-5)', pts: 5, audio: 'khong_dat_toc_do', fail: false, cls: 'b-yellow' }
+        ]
+      },
+      KT: {
+        title: 'KẾT THÚC',
+        audio: 'ket_thuc',
+        speech: 'Kết thúc',
+        cols: 3,
+        faults: [
+          { id: 'kt_xp', label: 'Không bật đèn xi nhan phải (-5)', pts: 5, audio: 'quen_xinhan_phai', fail: false, cls: 'b-yellow' },
+          { id: 'kt_0', label: 'Không về được số 0 (-5)', pts: 5, audio: 'khong_ve_so_0', fail: false, cls: 'b-yellow' },
+          { id: 'kt_p', label: 'Không về được số P (-5)', pts: 5, audio: 'khong_ve_so_p', fail: false, cls: 'b-yellow' },
+          { id: 'kt_tt', label: 'Không kéo thắng tay (-5)', pts: 5, audio: 'khong_keo_thang_tay', fail: false, cls: 'b-yellow' },
+          { id: 'kt_dat', label: 'Thi đạt', action: 'PASS', cls: 'b-green' },
+          { id: 'kt_truot', label: 'Thi trượt', action: 'FAIL', cls: 'b-cyan' }
+        ]
+      }
+    };
 
-    const FAULTS_10 = [
-      { id: 'mirror10', name: 'Không quan sát gương khi chuyển hướng/làn', pts: 10 },
-      { id: 'yield10', name: 'Không nhường xe ngược chiều khi rẽ/quay đầu', pts: 10 },
-      { id: 'lane10', name: 'Chuyển 2 làn cùng lúc / Chuyển làn nơi cấm', pts: 10 },
-      { id: 'redline10', name: 'Dừng quá vạch đèn đỏ / Không nhường bộ hành', pts: 10 },
-      { id: 'curb10', name: 'Dừng kết thúc cách lề quá 0,25 m (Bài 12)', pts: 10 },
-      { id: 'other10', name: 'Lỗi vi phạm nghiêm trọng khác (-10đ)', pts: 10 }
-    ];
-
-    const FAULTS_DQ = [
-      { id: 'dq_start30', name: 'Không kiểm tra xe / Quá 30s chưa xuất phát', dq: true },
-      { id: 'dq_red', name: 'Vượt đèn đỏ / Đi ngược chiều / Vượt nơi cấm', dq: true },
-      { id: 'dq_hazard', name: 'Không dừng / Không đặt cảnh báo ≥20m (Bài 9)', dq: true },
-      { id: 'dq_brake', name: 'Gây tai nạn / SHV phải đạp phanh phụ', dq: true },
-      { id: 'dq_order', name: 'Không chấp hành hiệu lệnh sát hạch viên', dq: true },
-      { id: 'dq_phone', name: 'Vi phạm quy chế thi (dùng điện thoại...)', dq: true }
+    const FAULTS_108_EXTRA = [
+      { id: 'tt_guong', label: 'Không quan sát gương (-10)', pts: 10, audio: 'khong_quan_sat_guong', fail: false, cls: 'b-orange' },
+      { id: 'tt_nhuong', label: 'Không nhường xe ngược chiều (-10)', pts: 10, audio: 'khong_nhuong_duong', fail: false, cls: 'b-orange' },
+      { id: 'tt_lan', label: 'Chuyển làn sai quy định (-10)', pts: 10, audio: 'chuyen_lan_sai', fail: false, cls: 'b-orange' },
+      { id: 'tt_vach', label: 'Dừng quá vạch đèn đỏ (-10)', pts: 10, audio: 'dung_qua_vach', fail: false, cls: 'b-orange' },
+      { id: 'tt_le', label: 'Dừng cách lề >0,25m (-10)', pts: 10, audio: 'dung_cach_le', fail: false, cls: 'b-orange' },
+      { id: 'tt_cua', label: 'Mở cửa thiếu quan sát (-5)', pts: 5, audio: 'mo_cua_thieu_qs', fail: false, cls: 'b-yellow' },
+      { id: 'tt_cb', label: 'Không đặt biển báo ≥20m', pts: 25, audio: 'khong_dat_canh_bao', fail: true, cls: 'b-red' }
     ];
 
     const EXERCISES_12 = [
-      { num: 1, title: 'Kiểm tra an toàn xe & xuất phát', optional: false },
-      { num: 2, title: 'Tăng tốc, vượt xe cùng chiều', optional: false },
-      { num: 3, title: 'Tăng tốc, chuyển làn đường', optional: true },
-      { num: 4, title: 'Rẽ trái tại nơi giao nhau', optional: false },
-      { num: 5, title: 'Rẽ phải tại nơi giao nhau', optional: false },
-      { num: 6, title: 'Quay đầu xe trên đường', optional: false },
-      { num: 7, title: 'Tránh xe đi ngược chiều', optional: false },
-      { num: 8, title: 'Nhường đường người đi bộ / xe lăn', optional: false },
-      { num: 9, title: 'Dừng xe, mở cửa khi gặp tình huống nguy hiểm', optional: false },
-      { num: 10, title: 'Đi từ đường nhánh ra đường chính', optional: false },
-      { num: 11, title: 'Chấp hành tín hiệu đèn giao thông', optional: true },
-      { num: 12, title: 'Dừng xe, mở cửa an toàn & kết thúc', optional: false }
+      '1. Kiểm tra & xuất phát',
+      '2. Tăng tốc, vượt xe',
+      '3. Tăng tốc, chuyển làn',
+      '4. Rẽ trái nơi giao nhau',
+      '5. Rẽ phải nơi giao nhau',
+      '6. Quay đầu xe',
+      '7. Tránh xe ngược chiều',
+      '8. Nhường người đi bộ',
+      '9. Tình huống nguy hiểm',
+      '10. Đường nhánh ra chính',
+      '11. Đèn tín hiệu GT',
+      '12. Mở cửa & kết thúc'
     ];
+
+    const FALLBACK_TEXT = {
+      xuat_phat: 'Xuất phát',
+      tang_so: 'Tăng số, tăng tốc độ',
+      giam_so: 'Giảm số, giảm tốc độ',
+      ket_thuc: 'Kết thúc',
+      khong_thuc_hien_hl: 'Không thực hiện hiệu lệnh của sát hạch viên',
+      choang_lai: 'Xe bị choạng lái',
+      xu_ly_tinh_huong: 'Xử lý tình huống không hợp lý',
+      vi_pham_qtgt: 'Vi phạm quy tắc giao thông đường bộ',
+      rung_giat: 'Xe bị rung giật',
+      chet_may: 'Chết máy',
+      qua_vong_tua: 'Quá vòng tua động cơ',
+      sai_so: 'Sử dụng số không phù hợp',
+      qua_30s: 'Quá 30 giây không xuất phát được',
+      qua_20s: 'Quá 20 giây chưa xuất phát',
+      quen_xinhan_trai: 'Không bật đèn xi nhan trái',
+      quen_phanh_tay: 'Không nhả hết phanh tay',
+      khong_tang_dung_so_xp: 'Không tăng đúng số, tốc độ theo quy định',
+      quen_day_an_toan: 'Không thắt dây an toàn',
+      khong_tang_so: 'Không tăng đúng số quy định',
+      khong_dat_toc_do: 'Không đạt tốc độ quy định',
+      khong_giam_so: 'Không giảm đúng số quy định',
+      quen_xinhan_phai: 'Không bật đèn xi nhan phải',
+      khong_ve_so_0: 'Không về được số 0',
+      khong_ve_so_p: 'Không về được số P',
+      khong_keo_thang_tay: 'Không kéo phanh tay',
+      tinh_huong_nguy_hiem: 'Tình huống nguy hiểm. Dừng xe sát lề, bật đèn cảnh báo và đặt biển báo phía sau 20 mét',
+      khong_quan_sat_guong: 'Không quan sát gương khi chuyển hướng',
+      khong_nhuong_duong: 'Không nhường đường xe ngược chiều',
+      chuyen_lan_sai: 'Chuyển làn không đúng quy định',
+      dung_qua_vach: 'Dừng xe quá vạch quy định',
+      dung_cach_le: 'Dừng xe cách lề quá quy định',
+      mo_cua_thieu_qs: 'Mở cửa xe thiếu quan sát',
+      khong_dat_canh_bao: 'Không đặt biển cảnh báo tình huống nguy hiểm',
+      thi_dat: 'Chúc mừng bạn đã thi đạt phần thi lái xe trên đường',
+      thi_truot: 'Bạn đã thi trượt'
+    };
 
     /* ================= STATE ================= */
     const state = {
       mode: '2km', // '2km' | '5km'
+      licenseIdx: 0,
+      licenses: ['Hạng B', 'Hạng B (STĐ)', 'Hạng C1'],
       running: false,
+      ended: false,
+      stage: null, // 'XP' | 'TS' | 'GS' | 'KT'
+      visited: { XP: false, TS: false, GS: false, KT: false },
       score: 100,
-      disqualified: false,
-      dqReason: '',
+      elapsedSec: 0,
       distanceM: 0,
       speedKmh: 0,
-      accuracyM: null,
-      elapsedSec: 0,
       hasMoved: false,
-      startWaitSec: 0,
+      waitStartSec: 0,
       warned20s: false,
-      soundOn: true,
       simMode: false,
       simSpeed: 30,
-      wakeLock: null,
       lastCoord: null,
       gpsWatchId: null,
       capWatchId: null,
-      timerInterval: null,
-      simInterval: null,
-      autoCmdFlags: { m400: false, m1200: false, mTarget: false },
+      timerId: null,
+      simId: null,
+      autoMarks: { ts: false, gs: false, kt: false },
       logs: [],
-      exStatus: {} // num -> 'pending' | 'done' | 'na'
+      ex12Done: new Array(12).fill(false)
     };
 
-    EXERCISES_12.forEach(e => { state.exStatus[e.num] = 'pending'; });
-
-    /* ================= AUDIO & TTS ================= */
+    /* ================= AUDIO ENGINE (REAL MP3 + AUTHENTIC CHIP SFX) ================= */
+    let currentAudio = null;
+    let failAudioTimer = null;
     let audioCtx = null;
+
     function getAudioCtx() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -1086,307 +913,443 @@
       return audioCtx;
     }
 
-    function playBeep(freq = 880, duration = 0.14, type = 'sine', repeat = 1) {
-      if (!state.soundOn) return;
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        for (let i = 0; i < repeat; i++) {
-          const t0 = ctx.currentTime + i * (duration + 0.08);
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, t0);
-          gain.gain.setValueAtTime(0.22, t0);
-          gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t0);
-          osc.stop(t0 + duration);
-        }
-      } catch (e) {}
+    function stopVoice() {
+      if (failAudioTimer) {
+        clearTimeout(failAudioTimer);
+        failAudioTimer = null;
+      }
+      if (currentAudio) {
+        try {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+        } catch (e) {}
+        currentAudio = null;
+      }
     }
 
-    function playHazardSiren() {
-      if (!state.soundOn) return;
+    function playVoice(key) {
+      if (!key) return;
+      stopVoice();
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        for (let i = 0; i < 4; i++) {
-          const t0 = ctx.currentTime + i * 0.45;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(650, t0);
-          osc.frequency.linearRampToValueAtTime(1250, t0 + 0.22);
-          osc.frequency.linearRampToValueAtTime(650, t0 + 0.42);
-          gain.gain.setValueAtTime(0.18, t0);
-          gain.gain.exponentialRampToValueAtTime(0.01, t0 + 0.43);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t0);
-          osc.stop(t0 + 0.44);
+        const a = new Audio('audio/' + key + '.mp3');
+        a.preload = 'auto';
+        currentAudio = a;
+        const p = a.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => fallbackSpeak(FALLBACK_TEXT[key] || ''));
         }
-      } catch (e) {}
+        a.onerror = () => fallbackSpeak(FALLBACK_TEXT[key] || '');
+      } catch (e) {
+        fallbackSpeak(FALLBACK_TEXT[key] || '');
+      }
     }
 
-    async function speak(text) {
-      if (!state.soundOn || !text) return;
-      // 1. Prefer Capacitor Native TTS plugin when packaged as APK
+    function fallbackSpeak(text) {
+      if (!text) return;
       try {
-        const capTTS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
-        if (capTTS && typeof capTTS.speak === 'function') {
-          await capTTS.stop().catch(() => {});
-          await capTTS.speak({
-            text,
-            lang: 'vi-VN',
-            rate: 1.0,
-            pitch: 1.0,
-            volume: 1.0,
-            category: 'playback'
-          });
+        const av = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AndroidVoice;
+        if (av && av.speak) {
+          av.speak({ text });
           return;
         }
-      } catch (e) {}
-
-      // 2. Fallback to browser Web Speech API
-      try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'vi-VN';
-          u.rate = 1.02;
-          const voices = window.speechSynthesis.getVoices();
-          const vi = voices.find(v => (v.lang || '').toLowerCase().includes('vi'));
-          if (vi) u.voice = vi;
           window.speechSynthesis.speak(u);
         }
       } catch (e) {}
     }
 
-    function testSpeaker() {
-      playBeep(920, 0.12, 'sine', 2);
-      speak('Hệ thống chấm điểm đường trường sẵn sàng hoạt động.');
-      showToast('Đang phát âm thanh kiểm tra loa...');
+    // Classic 2-tone exam-car "Ting Ton" chime (bell-like harmonic decay)
+    function playTingTon() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [
+          { f: 1046.5, t: 0.00, d: 0.45 }, // C6 (Ting)
+          { f: 783.99, t: 0.24, d: 0.65 }  // G5 (Ton)
+        ];
+        notes.forEach(n => {
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(n.f, now + n.t);
+          osc2.frequency.setValueAtTime(n.f * 2, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.linearRampToValueAtTime(0.32, now + n.t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          const g2 = ctx.createGain();
+          g2.gain.value = 0.2;
+          osc1.connect(gain);
+          osc2.connect(g2);
+          g2.connect(gain);
+          gain.connect(ctx.destination);
+          osc1.start(now + n.t);
+          osc2.start(now + n.t);
+          osc1.stop(now + n.t + n.d);
+          osc2.stop(now + n.t + n.d);
+        });
+      } catch (e) {}
     }
 
-    /* ================= WAKE LOCK ================= */
-    async function toggleWakeLock() {
-      const btn = document.getElementById('btnWake');
-      if (state.wakeLock) {
-        try { await state.wakeLock.release(); } catch (e) {}
-        state.wakeLock = null;
-        btn.classList.remove('on');
-        btn.textContent = '💡 Giữ sáng';
-        showToast('Đã tắt giữ màn hình sáng');
-        return;
-      }
-      if ('wakeLock' in navigator) {
-        try {
-          state.wakeLock = await navigator.wakeLock.request('screen');
-          btn.classList.add('on');
-          btn.textContent = '💡 Đang giữ sáng';
-          showToast('Màn hình sẽ luôn sáng khi chạy xe');
-          state.wakeLock.addEventListener('release', () => {
-            state.wakeLock = null;
-            btn.classList.remove('on');
-            btn.textContent = '💡 Giữ sáng';
-          });
-        } catch (e) {
-          showToast('Bản APK đã tự giữ sáng màn hình mặc định');
-        }
-      } else {
-        btn.classList.add('on');
-        showToast('Bản APK tự giữ sáng màn hình khi mở app');
-      }
+    // Classic chip-car electronic alert "Tune" (heard right before "Ban da thi truot")
+    function playTune() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const seq = [
+          { f: 987.77, t: 0.00, d: 0.14 },
+          { f: 1318.5, t: 0.14, d: 0.14 },
+          { f: 1567.9, t: 0.28, d: 0.16 },
+          { f: 1318.5, t: 0.45, d: 0.14 },
+          { f: 1046.5, t: 0.60, d: 0.16 },
+          { f: 783.99, t: 0.77, d: 0.30 }
+        ];
+        seq.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 2600;
+          gain.gain.setValueAtTime(0.18, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + n.t + n.d);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d);
+        });
+      } catch (e) {}
     }
 
-    /* ================= RENDER STATIC UI ================= */
-    function renderFaultButtons() {
-      const mkBtn = (f, cls) => `
-        <button class="fault-btn ${cls}" onclick="applyFault('${f.id}')">
-          <span class="f-name">${f.name}</span>
-          <span class="f-pts">${f.dq ? 'ĐÌNH CHỈ' : '-' + f.pts + ' ĐIỂM'}</span>
-        </button>`;
-      document.getElementById('gridFault5').innerHTML = FAULTS_5.map(f => mkBtn(f, 'f5')).join('');
-      document.getElementById('gridFault10').innerHTML = FAULTS_10.map(f => mkBtn(f, 'f10')).join('');
-      document.getElementById('gridFaultDQ').innerHTML = FAULTS_DQ.map(f => mkBtn(f, 'fdq')).join('');
+    /* ================= HEADER & MODE ================= */
+    function cycleLicenseClass() {
+      state.licenseIdx = (state.licenseIdx + 1) % state.licenses.length;
+      updateHeaderText();
     }
 
-    function renderExercises() {
-      const container = document.getElementById('exList');
-      container.innerHTML = EXERCISES_12.map(ex => {
-        const st = state.exStatus[ex.num];
-        const cls = st === 'done' ? 'done' : (st === 'na' ? 'na' : '');
-        const naBtn = ex.optional
-          ? `<button class="ex-na-btn" onclick="event.stopPropagation(); toggleExNA(${ex.num})">${st === 'na' ? 'Đã bỏ qua' : 'Tuyến không có'}</button>`
-          : '';
-        return `
-          <div class="ex-item ${cls}" onclick="toggleExDone(${ex.num})">
-            <div class="ex-left">
-              <div class="ex-num">${st === 'done' ? '✓' : ex.num}</div>
-              <div class="ex-title">${ex.title}</div>
-            </div>
-            ${naBtn}
-          </div>`;
-      }).join('');
-      updateExerciseBadge();
-    }
-
-    function updateExerciseBadge() {
-      let done = 0, applicable = 0;
-      EXERCISES_12.forEach(ex => {
-        const st = state.exStatus[ex.num];
-        if (st !== 'na') applicable++;
-        if (st === 'done') done++;
-      });
-      document.getElementById('exProgressBadge').textContent = `${done} / ${applicable} bài`;
-    }
-
-    function toggleExDone(num) {
-      state.exStatus[num] = state.exStatus[num] === 'done' ? 'pending' : 'done';
-      if (state.exStatus[num] === 'done') playBeep(1040, 0.09, 'sine', 1);
-      renderExercises();
-    }
-
-    function toggleExNA(num) {
-      state.exStatus[num] = state.exStatus[num] === 'na' ? 'pending' : 'na';
-      renderExercises();
-    }
-
-    /* ================= MODE & CONTROLS ================= */
-    function setMode(mode) {
-      if (state.running && !confirm('Đang trong bài thi. Chuyển chế độ sẽ đặt lại phiên hiện tại?')) return;
-      state.mode = mode;
-      document.getElementById('btnMode2km').classList.toggle('active', mode === '2km');
-      document.getElementById('btnMode5km').classList.toggle('active', mode === '5km');
-      document.getElementById('panelExercises').classList.toggle('hidden', mode !== '5km');
-      document.getElementById('groupFault10').classList.toggle('hidden', mode !== '5km');
-      document.getElementById('targetDistText').textContent = mode === '2km' ? '2.000' : '5.000';
-      document.getElementById('modeHint').textContent = mode === '2km' ? 'Tối thiểu 2 km' : '5 km • 12 bài';
+    function toggleMode() {
+      if (state.running && !confirm('Chuyển chế độ thi sẽ đặt lại phiên hiện tại?')) return;
+      state.mode = state.mode === '2km' ? '5km' : '2km';
+      document.getElementById('btnMode').textContent = state.mode === '2km' ? '2 KM ▾' : '5 KM ▾';
+      document.getElementById('cTH').classList.toggle('hidden', state.mode !== '5km');
+      document.getElementById('ex12Wrap').classList.toggle('hidden', state.mode !== '5km');
+      updateHeaderText();
       resetExam(true);
     }
 
-    function toggleSound() {
-      state.soundOn = !state.soundOn;
-      const btn = document.getElementById('btnSound');
-      btn.classList.toggle('on', state.soundOn);
-      btn.textContent = state.soundOn ? '🔊 Loa: BẬT' : '🔇 Loa: TẮT';
-    }
-
-    function toggleSimMode() {
-      state.simMode = !state.simMode;
-      const btn = document.getElementById('btnSim');
-      btn.classList.toggle('warn', state.simMode);
-      document.getElementById('simBox').classList.toggle('show', state.simMode);
-      if (state.running) {
-        stopLocationTracking();
-        startLocationTracking();
-      }
-      showToast(state.simMode ? 'Đã bật Giả lập GPS để test tại nhà' : 'Đã chuyển về GPS thực tế');
-    }
-
-    function updateSimSpeed(v) {
-      state.simSpeed = Number(v);
-      document.getElementById('simSpeedLabel').textContent = v;
+    function updateHeaderText() {
+      const tt = state.mode === '2km' ? 'TT 12/2025' : 'TT 108/2026 • 12 bài';
+      document.getElementById('headerSub').textContent = `Thi thử - ${state.licenses[state.licenseIdx]} (${tt})`;
     }
 
     /* ================= EXAM LIFECYCLE ================= */
-    function toggleExam() {
-      if (!state.running) {
-        startExam();
-      } else {
-        stopExam('Đã tạm dừng / kết thúc bài thi.');
-        openReport();
-      }
-    }
-
     function startExam() {
-      if (state.disqualified) resetExam(true);
+      getAudioCtx();
       state.running = true;
+      state.ended = false;
+      state.score = 100;
+      state.elapsedSec = 0;
+      state.distanceM = 0;
+      state.speedKmh = 0;
+      state.hasMoved = false;
+      state.waitStartSec = 0;
+      state.warned20s = false;
       state.lastCoord = null;
-      const btn = document.getElementById('btnStart');
-      btn.className = 'btn btn-stop';
-      btn.textContent = '⏹ KẾT THÚC THI';
+      state.logs = [];
+      state.autoMarks = { ts: false, gs: false, kt: false };
+      state.visited = { XP: false, TS: false, GS: false, KT: false };
+      state.ex12Done.fill(false);
 
-      if (state.elapsedSec === 0) {
-        issueCommand('Bắt đầu thi đường trường. Xin mời xuất phát!', 'Bắt đầu xuất phát');
-        document.getElementById('startTimer').style.display = 'inline-block';
-      }
+      document.getElementById('preStartWrap').classList.add('hidden');
+      document.getElementById('activeStageWrap').classList.remove('hidden');
+      document.getElementById('resultModal').classList.remove('open');
 
-      startLocationTracking();
+      selectStage('XP');
+      renderEx12();
+      startTracking();
 
-      if (state.timerInterval) clearInterval(state.timerInterval);
-      state.timerInterval = setInterval(onSecondTick, 1000);
-      updateUI();
-    }
-
-    function stopExam(bannerMsg) {
-      state.running = false;
-      stopLocationTracking();
-      if (state.timerInterval) {
-        clearInterval(state.timerInterval);
-        state.timerInterval = null;
-      }
-      const btn = document.getElementById('btnStart');
-      btn.className = 'btn btn-start';
-      btn.textContent = '▶ TIẾP TỤC / BẮT ĐẦU';
-      if (bannerMsg) setBanner(bannerMsg, false);
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(onTick, 1000);
       updateUI();
     }
 
     function resetExam(silent = false) {
-      if (!silent && state.elapsedSec > 0 && !confirm('Đặt lại toàn bộ điểm số, quãng đường và nhật ký?')) return;
-      stopExam();
+      stopVoice();
+      stopTracking();
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      state.running = false;
+      state.ended = false;
+      state.stage = null;
+      state.visited = { XP: false, TS: false, GS: false, KT: false };
       state.score = 100;
-      state.disqualified = false;
-      state.dqReason = '';
+      state.elapsedSec = 0;
       state.distanceM = 0;
       state.speedKmh = 0;
-      state.accuracyM = null;
-      state.elapsedSec = 0;
       state.hasMoved = false;
-      state.startWaitSec = 0;
+      state.waitStartSec = 0;
       state.warned20s = false;
       state.lastCoord = null;
-      state.autoCmdFlags = { m400: false, m1200: false, mTarget: false };
       state.logs = [];
-      EXERCISES_12.forEach(e => { state.exStatus[e.num] = 'pending'; });
-      document.getElementById('startTimer').style.display = 'none';
-      document.getElementById('hazardBox').classList.remove('show');
-      document.getElementById('btnStart').textContent = '▶ BẮT ĐẦU THI';
-      document.getElementById('gpsBadge').textContent = 'GPS: Chờ bắt đầu';
-      setBanner('Bấm "BẮT ĐẦU THI" khi xe vào vị trí xuất phát', false);
-      renderExercises();
-      renderLogs();
+      state.autoMarks = { ts: false, gs: false, kt: false };
+      state.ex12Done.fill(false);
+
+      document.getElementById('resultModal').classList.remove('open');
+      document.getElementById('preStartWrap').classList.remove('hidden');
+      document.getElementById('activeStageWrap').classList.add('hidden');
+      document.getElementById('cTH').classList.remove('active');
+      document.getElementById('gpsStatus').textContent = state.simMode
+        ? '🧪 Chế độ Test tại nhà sẵn sàng'
+        : '📡 GPS sẵn sàng • 0 km/h';
+
+      updateStageCircles();
       updateUI();
+      if (!silent) showToast('Đã đặt lại bài thi');
     }
 
-    function onSecondTick() {
-      if (!state.running) return;
+    function onTick() {
+      if (!state.running || state.ended) return;
       state.elapsedSec++;
 
-      // Check 20s / 30s start countdown if car hasn't moved yet
-      if (!state.hasMoved) {
-        state.startWaitSec++;
-        const stEl = document.getElementById('startTimer');
-        stEl.style.display = 'inline-block';
-        stEl.textContent = `Chưa đi: ${state.startWaitSec}s`;
-
-        if (state.startWaitSec === 20 && !state.warned20s) {
-          state.warned20s = true;
-          recordFault({ name: 'Quá 20 giây chưa xuất phát (tự động)', pts: 5 });
-        } else if (state.startWaitSec >= 30 && !state.disqualified) {
-          recordFault({ name: 'Quá 30 giây không xuất phát (tự động)', dq: true });
+      // Auto-check 20s / 30s start wait when in XP and car hasn't moved
+      if (state.stage === 'XP' && !state.hasMoved) {
+        state.waitStartSec++;
+        const btn30 = document.getElementById('btn_xp_30s');
+        if (btn30) {
+          btn30.textContent = `Quá 30s chưa xuất phát (${state.waitStartSec}s)`;
         }
-      } else {
-        document.getElementById('startTimer').style.display = 'none';
+        if (state.mode === '5km' && state.waitStartSec === 20 && !state.warned20s) {
+          state.warned20s = true;
+          recordFault('Quá 20 giây chưa xuất phát', 5, 'qua_20s', false);
+        } else if (state.waitStartSec >= 30) {
+          recordFault('Quá 30 giây không xuất phát được', 25, 'qua_30s', true);
+        }
       }
 
       updateUI();
     }
 
+    /* ================= STAGES ================= */
+    function selectStage(code, silent = false) {
+      if (!state.running) {
+        startExam();
+        if (code === 'XP') return;
+      }
+      if (state.ended) return;
+
+      if (state.stage && state.stage !== code) {
+        state.visited[state.stage] = true;
+      }
+      state.stage = code;
+      document.getElementById('cTH').classList.remove('active');
+
+      const cfg = STAGE_CONFIG[code];
+      document.getElementById('stageTitleText').textContent = cfg.title;
+      renderStageFaults(code);
+      updateStageCircles();
+
+      if (!silent) {
+        playVoice(cfg.audio);
+      }
+    }
+
+    function triggerHazard() {
+      if (!state.running) startExam();
+      if (state.ended) return;
+      document.getElementById('cTH').classList.add('active');
+      playTune();
+      setTimeout(() => playVoice('tinh_huong_nguy_hiem'), 1100);
+      showToast('🚨 Tình huống nguy hiểm: Tấp lề, đèn cảnh báo, đặt biển ≥20m');
+    }
+
+    function updateStageCircles() {
+      ['XP', 'TS', 'GS', 'KT'].forEach(code => {
+        const el = document.getElementById('c' + code);
+        el.classList.remove('ready', 'done', 'active');
+        if (!state.running) return;
+        if (state.stage === code) {
+          el.classList.add('active');
+        } else if (state.visited[code]) {
+          el.classList.add('done');
+        } else {
+          el.classList.add('ready');
+        }
+      });
+    }
+
+    function renderStageFaults(code) {
+      const cfg = STAGE_CONFIG[code];
+      const grid = document.getElementById('stageFaultGrid');
+      const items = [...cfg.faults];
+
+      // In 5km mode (TT 108/2026), append -10đ faults cleanly under TS / GS / KT
+      if (state.mode === '5km' && code !== 'XP') {
+        if (code === 'TS') items.push(FAULTS_108_EXTRA[0], FAULTS_108_EXTRA[2]);
+        if (code === 'GS') items.push(FAULTS_108_EXTRA[1], FAULTS_108_EXTRA[3], FAULTS_108_EXTRA[6]);
+        if (code === 'KT') items.splice(4, 0, FAULTS_108_EXTRA[4], FAULTS_108_EXTRA[5]);
+      }
+
+      grid.className = (items.length <= 2) ? 'grid-2' : 'grid-3';
+      grid.innerHTML = items.map(f => {
+        if (f.action === 'PASS') {
+          return `<button class="f-btn ${f.cls}" onclick="finishExam(true)">${f.label}</button>`;
+        }
+        if (f.action === 'FAIL') {
+          return `<button class="f-btn ${f.cls}" onclick="finishExam(false,'Sát hạch viên chấm trượt')">${f.label}</button>`;
+        }
+        return `<button id="btn_${f.id}" class="f-btn ${f.cls}" onclick="hitStageFault(this,'${f.label.replace(/'/g, '')}',${f.pts},'${f.audio}',${!!f.fail})">${f.label}</button>`;
+      }).join('');
+    }
+
+    function renderEx12() {
+      const wrap = document.getElementById('ex12List');
+      wrap.innerHTML = EXERCISES_12.map((label, idx) => `
+        <div class="ex-chip ${state.ex12Done[idx] ? 'done' : ''}" onclick="toggleEx12(${idx})">
+          <span class="ex-num">${state.ex12Done[idx] ? '✓' : idx + 1}</span>
+          <span>${label.replace(/^\d+\.\s*/, '')}</span>
+        </div>
+      `).join('');
+      const doneCount = state.ex12Done.filter(Boolean).length;
+      document.getElementById('ex12Count').textContent = `${doneCount}/12`;
+    }
+
+    function toggleEx12(idx) {
+      state.ex12Done[idx] = !state.ex12Done[idx];
+      if (state.ex12Done[idx]) playTingTon();
+      renderEx12();
+    }
+
+    /* ================= FAULTS & SCORING ================= */
+    function flashBtn(btn) {
+      if (!btn) return;
+      btn.classList.remove('hit');
+      void btn.offsetWidth;
+      btn.classList.add('hit');
+    }
+
+    function hitCommon(btn, label, pts, audioKey, forceFail) {
+      if (!state.running) {
+        showToast('Hãy bấm BẮT ĐẦU trước khi chấm lỗi');
+        return;
+      }
+      if (state.ended) return;
+      flashBtn(btn);
+      recordFault(label, pts, audioKey, forceFail);
+    }
+
+    function hitStageFault(btn, label, pts, audioKey, forceFail) {
+      if (!state.running || state.ended) return;
+      flashBtn(btn);
+      recordFault(label, pts, audioKey, forceFail);
+    }
+
+    function recordFault(label, pts, audioKey, forceFail) {
+      const prevScore = state.score;
+      state.score = Math.max(0, state.score - pts);
+      state.logs.push({
+        time: formatTime(state.elapsedSec),
+        dist: Math.round(state.distanceM),
+        label,
+        pts,
+        prevScore
+      });
+
+      updateUI();
+
+      // Check fail (< 80 points or direct disqualification)
+      if (forceFail || state.score < 80) {
+        playVoice(audioKey);
+        finishExam(false, label, true);
+      } else {
+        playVoice(audioKey);
+      }
+    }
+
+    function undoLast() {
+      if (!state.logs.length || state.ended) return;
+      const last = state.logs.pop();
+      state.score = last.prevScore;
+      updateUI();
+      showToast('Đã hoàn tác: ' + last.label);
+    }
+
+    function finishExam(passed, reason = '', afterFaultVoice = false) {
+      state.ended = true;
+      state.running = false;
+      stopTracking();
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+
+      const icon = document.getElementById('modalIcon');
+      const title = document.getElementById('modalTitle');
+      const desc = document.getElementById('modalDesc');
+      const logBox = document.getElementById('modalLog');
+
+      if (passed) {
+        icon.className = 'modal-icon pass';
+        icon.textContent = '✓';
+        title.textContent = 'Chúc mừng bạn đã thi đạt!';
+        playTingTon();
+        failAudioTimer = setTimeout(() => playVoice('thi_dat'), 650);
+      } else {
+        icon.className = 'modal-icon fail';
+        icon.textContent = '✕';
+        title.textContent = 'Bạn đã thi trượt';
+        const delayTune = afterFaultVoice ? 1300 : 50;
+        failAudioTimer = setTimeout(() => {
+          playTune();
+          failAudioTimer = setTimeout(() => playVoice('thi_truot'), 1150);
+        }, delayTune);
+      }
+
+      desc.textContent = `Điểm: ${state.score}/100 • Thời gian: ${formatTime(state.elapsedSec)} • Quãng đường: ${Math.round(state.distanceM)}m` +
+        (reason ? `\nLý do: ${reason}` : '');
+
+      if (!state.logs.length) {
+        logBox.textContent = 'Không mắc lỗi nào.';
+      } else {
+        logBox.innerHTML = state.logs.map((l, i) =>
+          `<div>${i + 1}. [${l.time} • ${l.dist}m] ${l.label} <strong style="color:#f87171">(-${l.pts}đ)</strong></div>`
+        ).join('');
+      }
+
+      document.getElementById('resultModal').classList.add('open');
+      updateUI();
+    }
+
     /* ================= GPS & SIMULATOR ================= */
+    function toggleSimMode() {
+      state.simMode = !state.simMode;
+      document.getElementById('btnSimToggle').textContent = state.simMode ? '🧪 Test tại nhà: BẬT' : '🧪 Test tại nhà: TẮT';
+      document.getElementById('simBar').classList.toggle('show', state.simMode);
+      if (state.running) {
+        stopTracking();
+        startTracking();
+      } else {
+        document.getElementById('gpsStatus').textContent = state.simMode
+          ? `🧪 Chế độ Test tại nhà (${state.simSpeed} km/h)`
+          : '📡 GPS sẵn sàng • 0 km/h';
+      }
+      showToast(state.simMode ? 'Đã bật Giả lập GPS để test tại nhà' : 'Đã chuyển về GPS thực tế');
+    }
+
+    function setSimSpeed(v) {
+      state.simSpeed = Number(v);
+      document.getElementById('simSpeedText').textContent = v;
+    }
+
     function haversineM(lat1, lon1, lat2, lon2) {
       const R = 6371000;
       const toRad = d => d * Math.PI / 180;
@@ -1397,65 +1360,49 @@
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    async function startLocationTracking() {
+    async function startTracking() {
       if (state.simMode) {
-        document.getElementById('gpsBadge').textContent = '🧪 Đang chạy GIẢ LẬP';
-        document.getElementById('accText').textContent = 'Nguồn vị trí: Giả lập thử nghiệm';
-        state.simInterval = setInterval(() => {
-          if (!state.running) return;
-          const spd = state.simSpeed;
-          state.speedKmh = spd;
-          const stepM = spd / 3.6; // meters per second
+        state.simId = setInterval(() => {
+          if (!state.running || state.ended) return;
+          state.speedKmh = state.simSpeed;
+          const stepM = state.simSpeed / 3.6;
           if (stepM > 0.3) {
             state.distanceM += stepM;
-            markCarMoved();
+            markMoved();
           }
-          checkAutoDistanceCommands();
+          document.getElementById('gpsStatus').textContent = `🧪 Giả lập • ${state.speedKmh} km/h`;
+          checkAutoMilestones();
           updateUI();
         }, 1000);
         return;
       }
 
-      document.getElementById('gpsBadge').textContent = '📡 Đang dò vệ tinh GPS...';
+      document.getElementById('gpsStatus').textContent = '📡 Đang dò GPS...';
 
-      // 1. Prefer Capacitor Geolocation plugin in APK
+      // Prefer Capacitor Geolocation plugin in APK
       try {
         const capGeo = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
         if (capGeo && typeof capGeo.watchPosition === 'function') {
           await capGeo.requestPermissions().catch(() => {});
           state.capWatchId = await capGeo.watchPosition(
             { enableHighAccuracy: true, timeout: 10000, maximumAge: 1000 },
-            (pos, err) => {
-              if (err || !pos) return;
-              handlePosition(pos);
-            }
+            (pos, err) => { if (!err && pos) onPosition(pos); }
           );
           return;
         }
       } catch (e) {}
 
-      // 2. Fallback to browser navigator.geolocation
-      if (!('geolocation' in navigator)) {
-        document.getElementById('gpsBadge').textContent = '⚠ Không hỗ trợ GPS';
-        showToast('Thiết bị không hỗ trợ GPS. Hãy bật Giả lập GPS để test.');
-        return;
+      if ('geolocation' in navigator) {
+        state.gpsWatchId = navigator.geolocation.watchPosition(
+          onPosition,
+          () => { document.getElementById('gpsStatus').textContent = '⚠ Chưa có tín hiệu GPS (bấm Test tại nhà để thử)'; },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 1000 }
+        );
       }
-
-      state.gpsWatchId = navigator.geolocation.watchPosition(
-        handlePosition,
-        err => {
-          document.getElementById('gpsBadge').textContent = '⚠ Lỗi GPS (' + err.code + ')';
-          document.getElementById('accText').textContent = 'Hãy bật định vị & cấp quyền vị trí chính xác';
-        },
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 1000 }
-      );
     }
 
-    function stopLocationTracking() {
-      if (state.simInterval) {
-        clearInterval(state.simInterval);
-        state.simInterval = null;
-      }
+    function stopTracking() {
+      if (state.simId) { clearInterval(state.simId); state.simId = null; }
       if (state.gpsWatchId !== null && 'geolocation' in navigator) {
         navigator.geolocation.clearWatch(state.gpsWatchId);
         state.gpsWatchId = null;
@@ -1469,164 +1416,67 @@
       }
     }
 
-    function handlePosition(pos) {
-      if (!state.running) return;
+    function onPosition(pos) {
+      if (!state.running || state.ended) return;
       const { latitude, longitude, accuracy, speed } = pos.coords;
-      state.accuracyM = Math.round(accuracy || 0);
-      document.getElementById('gpsBadge').textContent = `📡 GPS Tốt (±${state.accuracyM}m)`;
-      document.getElementById('accText').textContent = `Độ chính xác GPS: ±${state.accuracyM} m`;
-
-      // Filter noisy GPS jumps
+      const acc = Math.round(accuracy || 0);
       if (accuracy && accuracy > 35) return;
 
-      const kmh = (speed !== null && speed !== undefined && speed >= 0) ? Math.round(speed * 3.6) : null;
+      const gpsSpd = (speed !== null && speed !== undefined && speed >= 0) ? Math.round(speed * 3.6) : null;
 
       if (state.lastCoord) {
-        const dtSec = Math.max(0.5, (pos.timestamp - state.lastCoord.ts) / 1000);
-        const dM = haversineM(state.lastCoord.lat, state.lastCoord.lon, latitude, longitude);
-        const calcKmh = Math.round((dM / dtSec) * 3.6);
-        const effectiveKmh = kmh !== null ? kmh : calcKmh;
+        const dt = Math.max(0.5, (pos.timestamp - state.lastCoord.ts) / 1000);
+        const dm = haversineM(state.lastCoord.lat, state.lastCoord.lon, latitude, longitude);
+        const calcSpd = Math.round((dm / dt) * 3.6);
+        const effSpd = gpsSpd !== null ? gpsSpd : calcSpd;
 
-        // Ignore stationary GPS drift (< 1.8m or < 2 km/h) and impossible spikes (> 130 km/h)
-        if (dM >= 1.8 && effectiveKmh >= 2 && effectiveKmh <= 130) {
-          state.distanceM += dM;
-          state.speedKmh = effectiveKmh;
-          markCarMoved();
+        if (dm >= 1.8 && effSpd >= 2 && effSpd <= 130) {
+          state.distanceM += dm;
+          state.speedKmh = effSpd;
+          markMoved();
           state.lastCoord = { lat: latitude, lon: longitude, ts: pos.timestamp };
         } else {
-          state.speedKmh = effectiveKmh < 2 ? 0 : effectiveKmh;
+          state.speedKmh = effSpd < 2 ? 0 : effSpd;
         }
       } else {
         state.lastCoord = { lat: latitude, lon: longitude, ts: pos.timestamp };
-        if (kmh !== null) state.speedKmh = kmh;
+        if (gpsSpd !== null) state.speedKmh = gpsSpd;
       }
 
-      checkAutoDistanceCommands();
+      document.getElementById('gpsStatus').textContent = `📡 GPS ±${acc}m • ${state.speedKmh} km/h`;
+      checkAutoMilestones();
       updateUI();
     }
 
-    function markCarMoved() {
+    function markMoved() {
       if (!state.hasMoved && state.distanceM >= 3) {
         state.hasMoved = true;
-        if (state.mode === '5km' && state.exStatus[1] === 'pending') {
-          state.exStatus[1] = 'done';
-          renderExercises();
+        if (state.mode === '5km' && !state.ex12Done[0]) {
+          state.ex12Done[0] = true;
+          renderEx12();
         }
       }
     }
 
-    function checkAutoDistanceCommands() {
+    function checkAutoMilestones() {
       const targetM = state.mode === '2km' ? 2000 : 5000;
       if (state.mode === '2km') {
-        if (!state.autoCmdFlags.m400 && state.distanceM >= 400) {
-          state.autoCmdFlags.m400 = true;
-          issueCommand('Tăng số, tăng tốc độ!', 'Tự động (400m): Tăng số tăng tốc');
+        if (!state.autoMarks.ts && state.distanceM >= 400 && state.stage === 'XP') {
+          state.autoMarks.ts = true;
+          selectStage('TS');
         }
-        if (!state.autoCmdFlags.m1200 && state.distanceM >= 1200) {
-          state.autoCmdFlags.m1200 = true;
-          issueCommand('Giảm số, giảm tốc độ!', 'Tự động (1200m): Giảm số giảm tốc');
+        if (!state.autoMarks.gs && state.distanceM >= 1200 && state.stage === 'TS') {
+          state.autoMarks.gs = true;
+          selectStage('GS');
         }
       }
-      if (!state.autoCmdFlags.mTarget && state.distanceM >= targetM) {
-        state.autoCmdFlags.mTarget = true;
-        issueCommand(
-          `Đã đủ quãng đường ${targetM / 1000} ki-lô-mét. Chuẩn bị tấp lề phải, kết thúc bài thi!`,
-          `Đủ ${targetM / 1000} km — Kết thúc bài thi`
-        );
+      if (!state.autoMarks.kt && state.distanceM >= targetM && state.stage !== 'KT') {
+        state.autoMarks.kt = true;
+        selectStage('KT');
       }
     }
 
-    /* ================= COMMANDS & FAULTS ================= */
-    function setBanner(text, isDanger = false) {
-      const banner = document.getElementById('cmdBanner');
-      banner.classList.toggle('danger', isDanger);
-      document.getElementById('cmdText').textContent = text;
-    }
-
-    function issueCommand(speechText, shortLabel) {
-      playBeep(880, 0.12, 'sine', 1);
-      setBanner(shortLabel || speechText, false);
-      speak(speechText);
-    }
-
-    function triggerHazard() {
-      playHazardSiren();
-      setBanner('🚨 TÌNH HUỐNG NGUY HIỂM! Tấp lề bật đèn khẩn cấp, đặt cảnh báo ≥20m', true);
-      speak('Tình huống nguy hiểm! Yêu cầu dừng xe sát lề, bật đèn cảnh báo và đặt biển báo phía sau tối thiểu 20 mét.');
-      const box = document.getElementById('hazardBox');
-      box.querySelectorAll('input[type="checkbox"]').forEach(c => { c.checked = false; });
-      box.classList.add('show');
-    }
-
-    function finishHazard(passed) {
-      document.getElementById('hazardBox').classList.remove('show');
-      if (passed) {
-        if (state.mode === '5km') {
-          state.exStatus[9] = 'done';
-          renderExercises();
-        }
-        setBanner('✅ Đã hoàn thành Bài 9 — Tiếp tục hành trình', false);
-        playBeep(1100, 0.12, 'sine', 2);
-        speak('Hoàn thành tình huống nguy hiểm. Xin mời tiếp tục hành trình.');
-      } else {
-        recordFault({ name: 'Không dừng hoặc không đặt cảnh báo ≥20m (Bài 9)', dq: true });
-      }
-    }
-
-    function applyFault(id) {
-      const all = [...FAULTS_5, ...FAULTS_10, ...FAULTS_DQ];
-      const f = all.find(x => x.id === id);
-      if (!f) return;
-      recordFault(f);
-    }
-
-    function recordFault(f) {
-      const entry = {
-        time: formatTime(state.elapsedSec),
-        dist: Math.round(state.distanceM),
-        name: f.name,
-        pts: f.dq ? 0 : f.pts,
-        dq: !!f.dq,
-        prevScore: state.score,
-        prevDq: state.disqualified,
-        prevDqReason: state.dqReason
-      };
-
-      state.logs.unshift(entry);
-
-      if (f.dq) {
-        state.disqualified = true;
-        state.dqReason = f.name;
-        playBeep(320, 0.35, 'sawtooth', 3);
-        setBanner('⛔ ĐÌNH CHỈ THI: ' + f.name, true);
-        speak('Bạn đã bị đình chỉ thi. ' + f.name);
-      } else {
-        state.score = Math.max(0, state.score - f.pts);
-        playBeep(440, 0.16, 'triangle', f.pts >= 10 ? 2 : 1);
-        speak(`Trừ ${f.pts} điểm. ${f.name}`);
-        if (state.score < 80) {
-          setBanner(`❌ KHÔNG ĐẠT (${state.score} điểm) — Dưới 80 điểm`, true);
-          setTimeout(() => speak('Bạn đã thi trượt. Điểm hiện tại dưới 80 điểm.'), 1400);
-        }
-      }
-
-      renderLogs();
-      updateUI();
-    }
-
-    function undoLastFault() {
-      if (!state.logs.length) return;
-      const last = state.logs.shift();
-      state.score = last.prevScore;
-      state.disqualified = last.prevDq;
-      state.dqReason = last.prevDqReason;
-      playBeep(700, 0.08, 'sine', 1);
-      renderLogs();
-      updateUI();
-      showToast('Đã hoàn tác lỗi: ' + last.name);
-    }
-
-    /* ================= UI UPDATES ================= */
+    /* ================= UI & REPORT ================= */
     function formatTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, '0');
       const s = String(sec % 60).padStart(2, '0');
@@ -1634,181 +1484,60 @@
     }
 
     function updateUI() {
-      const targetM = state.mode === '2km' ? 2000 : 5000;
-      const pct = Math.min(100, Math.round((state.distanceM / targetM) * 100));
-
-      document.getElementById('scoreVal').textContent = state.disqualified ? '0' : state.score;
-      document.getElementById('speedVal').textContent = state.speedKmh;
+      document.getElementById('scoreVal').textContent = state.score;
       document.getElementById('timeVal').textContent = formatTime(state.elapsedSec);
-      document.getElementById('distVal').textContent = Math.round(state.distanceM).toLocaleString('vi-VN');
-      document.getElementById('progressPct').textContent = pct + '%';
-      document.getElementById('progressFill').style.width = pct + '%';
-      document.getElementById('faultCountBadge').textContent = state.logs.length + ' lỗi';
-      document.getElementById('logCountText').textContent = state.logs.length + ' sự kiện';
-      document.getElementById('btnUndo').disabled = state.logs.length === 0;
-
-      const box = document.getElementById('scoreBox');
-      const st = document.getElementById('scoreStatus');
-      box.classList.remove('warn', 'fail');
-
-      if (state.disqualified) {
-        box.classList.add('fail');
-        st.textContent = 'ĐÌNH CHỈ THI';
-      } else if (state.score < 80) {
-        box.classList.add('fail');
-        st.textContent = 'KHÔNG ĐẠT (<80đ)';
-      } else if (state.score <= 85) {
-        box.classList.add('warn');
-        st.textContent = 'CẢNH BÁO • ĐẠT';
-      } else {
-        st.textContent = state.running ? 'ĐANG THI • ĐẠT' : (state.elapsedSec > 0 ? 'ĐẠT' : 'SẴN SÀNG');
-      }
-    }
-
-    function renderLogs() {
-      const el = document.getElementById('logList');
-      if (!state.logs.length) {
-        el.innerHTML = '<div class="log-empty">Chưa ghi nhận lỗi nào.</div>';
-        return;
-      }
-      el.innerHTML = state.logs.map(l => `
-        <div class="log-item">
-          <div>
-            <div style="font-weight:700">${l.name}</div>
-            <div class="log-meta">⏱ ${l.time} • 📍 Mốc ${l.dist} m</div>
-          </div>
-          <div class="log-pts" style="color:${l.dq ? '#f87171' : (l.pts >= 10 ? '#fb923c' : '#fbbf24')}">
-            ${l.dq ? 'ĐÌNH CHỈ' : '-' + l.pts + 'đ'}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    /* ================= REPORT & ZALO EXPORT ================= */
-    function loadProfile() {
-      try {
-        const p = JSON.parse(localStorage.getItem('dt_gps_profile') || '{}');
-        if (p.student) document.getElementById('inpStudent').value = p.student;
-        if (p.cls) document.getElementById('inpClass').value = p.cls;
-        if (p.plate) document.getElementById('inpPlate').value = p.plate;
-      } catch (e) {}
-    }
-
-    function saveProfile() {
-      try {
-        localStorage.setItem('dt_gps_profile', JSON.stringify({
-          student: document.getElementById('inpStudent').value.trim(),
-          cls: document.getElementById('inpClass').value,
-          plate: document.getElementById('inpPlate').value.trim()
-        }));
-      } catch (e) {}
-    }
-
-    function buildReportString() {
-      const student = document.getElementById('inpStudent').value.trim() || '(Chưa nhập tên)';
-      const cls = document.getElementById('inpClass').value;
-      const plate = document.getElementById('inpPlate').value.trim() || '(Chưa nhập)';
-      const now = new Date().toLocaleString('vi-VN');
-      const modeName = state.mode === '2km'
-        ? 'Đường trường 2 KM (TT 12/2025/TT-BCA)'
-        : 'Đường trường 5 KM • 12 Bài (TT 108/2026/TT-BCA)';
-      const targetM = state.mode === '2km' ? 2000 : 5000;
-      const passed = !state.disqualified && state.score >= 80 && state.distanceM >= targetM;
-      const resultText = state.disqualified
-        ? `❌ KHÔNG ĐẠT (ĐÌNH CHỈ: ${state.dqReason})`
-        : (state.score < 80
-            ? `❌ KHÔNG ĐẠT (${state.score}/100 điểm)`
-            : (state.distanceM < targetM
-                ? `⚠️ CHƯA ĐỦ QUÃNG ĐƯỜNG (${Math.round(state.distanceM)}/${targetM}m • ${state.score}/100đ)`
-                : `✅ ĐẠT (${state.score}/100 điểm)`));
-
-      let lines = [
-        '🚗 BIÊN BẢN TẬP THI ĐƯỜNG TRƯỜNG GPS',
-        `📅 Thời gian: ${now}`,
-        `👤 Học viên: ${student}`,
-        `🪪 Hạng: ${cls} | Xe: ${plate}`,
-        `📘 Chế độ: ${modeName}`,
-        '--------------------------------',
-        `🏆 KẾT QUẢ: ${resultText}`,
-        `📏 Quãng đường: ${(state.distanceM / 1000).toFixed(2)} km (${Math.round(state.distanceM)} m)`,
-        `⏱ Thời gian chạy: ${formatTime(state.elapsedSec)}`
-      ];
-
-      if (state.mode === '5km') {
-        let done = 0, app = 0;
-        EXERCISES_12.forEach(ex => {
-          if (state.exStatus[ex.num] !== 'na') app++;
-          if (state.exStatus[ex.num] === 'done') done++;
-        });
-        lines.push(`📋 Tiến độ bài thi: ${done}/${app} bài`);
-      }
-
-      lines.push('--------------------------------');
-      if (!state.logs.length) {
-        lines.push('✨ Không mắc lỗi nào. Rất tốt!');
-      } else {
-        lines.push(`⚠️ Chi tiết lỗi (${state.logs.length} lỗi):`);
-        [...state.logs].reverse().forEach((l, i) => {
-          lines.push(`${i + 1}. [${l.time} - ${l.dist}m] ${l.name} (${l.dq ? 'ĐÌNH CHỈ' : '-' + l.pts + 'đ'})`);
-        });
-      }
-
-      return lines.join('\n');
-    }
-
-    function renderReportText() {
-      document.getElementById('reportPreview').textContent = buildReportString();
-    }
-
-    function openReport() {
-      renderReportText();
-      document.getElementById('reportModal').classList.add('open');
-    }
-
-    function closeReport() {
-      document.getElementById('reportModal').classList.remove('open');
+      document.getElementById('distVal').textContent = Math.round(state.distanceM);
+      document.getElementById('btnUndo').disabled = state.logs.length === 0 || state.ended;
     }
 
     async function copyReport() {
-      const txt = buildReportString();
+      const now = new Date().toLocaleString('vi-VN');
+      const modeTxt = state.mode === '2km' ? '2 KM (TT 12/2025)' : '5 KM • 12 Bài (TT 108/2026)';
+      const st = state.score >= 80 && !document.getElementById('modalIcon').classList.contains('fail')
+        ? `✅ THI ĐẠT (${state.score}/100đ)`
+        : `❌ THI TRƯỢT (${state.score}/100đ)`;
+      const lines = [
+        '🚗 KẾT QUẢ THI THỬ ĐƯỜNG TRƯỜNG GPS',
+        `📅 ${now} | ${state.licenses[state.licenseIdx]}`,
+        `📘 Chế độ: ${modeTxt}`,
+        `🏆 ${st}`,
+        `⏱ Thời gian: ${formatTime(state.elapsedSec)} | 🛣 Quãng đường: ${Math.round(state.distanceM)} m`,
+        '----------------------'
+      ];
+      if (!state.logs.length) {
+        lines.push('✨ Không mắc lỗi nào.');
+      } else {
+        state.logs.forEach((l, i) => lines.push(`${i + 1}. [${l.time} - ${l.dist}m] ${l.label} (-${l.pts}đ)`));
+      }
+      const txt = lines.join('\n');
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(txt);
-          showToast('✅ Đã sao chép biên bản — dán gửi Zalo ngay!');
+          showToast('✅ Đã copy biên bản — dán gửi Zalo ngay!');
           return;
         }
       } catch (e) {}
-
-      // Fallback copy for Android WebView
       const ta = document.createElement('textarea');
       ta.value = txt;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('✅ Đã sao chép biên bản — dán gửi Zalo ngay!');
-      } catch (e) {
-        showToast('Hãy bôi đen khung biên bản để sao chép');
-      }
+      try { document.execCommand('copy'); showToast('✅ Đã copy biên bản!'); } catch (e) {}
       document.body.removeChild(ta);
     }
 
     let toastTimer = null;
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    /* ================= INIT ================= */
-    renderFaultButtons();
-    renderExercises();
-    loadProfile();
-    setMode('2km');
+    updateHeaderText();
+    updateUI();
   </script>
 </body>
 </html>
