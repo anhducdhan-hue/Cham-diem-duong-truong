@@ -1,0 +1,17 @@
+{
+  "name": "cham-diem-duong-truong",
+  "version": "1.0.0",
+  "description": "Gia lap may cham diem thi duong truong GPS (TT 12/2025 & TT 108/2026)",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/geolocation": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

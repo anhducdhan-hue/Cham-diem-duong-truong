@@ -1,0 +1,8 @@
+{
+  "appId": "com.laixe.duongtruong",
+  "appName": "Thi Đường Trường GPS",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
