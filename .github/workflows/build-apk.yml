@@ -23,11 +23,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare www folder
+      - name: Prepare www and patch TTS bridge
         run: |
           mkdir -p www
           if [ -f "index.html" ]; then cp index.html www/index.html; fi
           if [ -f "manifest.json" ]; then cp manifest.json www/manifest.json; fi
+          node -e 'const fs=require("fs");let h=fs.readFileSync("www/index.html","utf8");const shim="<script>(function(){function av(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AndroidVoice;}var orig=window.speechSynthesis;var s={speak:function(u){var t=u&&u.text?String(u.text):\"\";if(!t)return;var p=av();if(p&&p.speak){p.speak({text:t});}else if(orig&&orig.speak){orig.speak(u);}},cancel:function(){var p=av();if(p&&p.stop){p.stop();}else if(orig&&orig.cancel){orig.cancel();}},getVoices:function(){return[{lang:\"vi-VN\",name:\"Android VI\",default:true}];},speaking:false,pending:false,paused:false};try{Object.defineProperty(window,\"speechSynthesis\",{value:s,configurable:true,writable:true});}catch(e){window.speechSynthesis=s;}if(!window.SpeechSynthesisUtterance){window.SpeechSynthesisUtterance=function(t){this.text=t||\"\";this.lang=\"vi-VN\";};}})();<\/script>";h=h.replace(/const capTTS\s*=/g,"const capTTS = null; //");if(!h.includes("AndroidVoice"))h=h.replace(/<head[^>]*>/i,m=>m+shim);fs.writeFileSync("www/index.html",h);'
 
       - name: Install and Sync Capacitor
         run: |
@@ -35,10 +36,11 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure GPS and Keep Screen On
+      - name: Configure GPS, TTS Queries and Native Voice
         run: |
-          node -e 'const fs=require("fs");const m="android/app/src/main/AndroidManifest.xml";let c=fs.readFileSync(m,"utf8");const p=["ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","WAKE_LOCK"].map(x=>"    <uses-permission android:name=\"android.permission."+x+"\" />").filter(x=>!c.includes(x)).join("\n");if(p)fs.writeFileSync(m,c.replace("<application",p+"\n    <application"));'
-          node -e 'const fs=require("fs");const j="android/app/src/main/java/com/laixe/duongtruong/MainActivity.java";if(fs.existsSync(j))fs.writeFileSync(j,"package com.laixe.duongtruong;\nimport android.os.Bundle;\nimport android.view.WindowManager;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {\n  @Override\n  public void onCreate(Bundle s) {\n    super.onCreate(s);\n    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);\n  }\n}\n");'
+          node -e 'const fs=require("fs");const m="android/app/src/main/AndroidManifest.xml";let c=fs.readFileSync(m,"utf8");const perms=["ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","WAKE_LOCK"].map(x=>"    <uses-permission android:name=\"android.permission."+x+"\" />").filter(x=>!c.includes(x)).join("\n");const q=c.includes("TTS_SERVICE")?"":"    <queries><intent><action android:name=\"android.intent.action.TTS_SERVICE\" /></intent></queries>";const ins=[perms,q].filter(Boolean).join("\n");if(ins)fs.writeFileSync(m,c.replace("<application",ins+"\n    <application"));'
+          node -e 'require("fs").writeFileSync("android/app/src/main/java/com/laixe/duongtruong/AndroidVoicePlugin.java","package com.laixe.duongtruong;\nimport android.media.AudioAttributes;\nimport android.speech.tts.TextToSpeech;\nimport com.getcapacitor.Plugin;\nimport com.getcapacitor.PluginCall;\nimport com.getcapacitor.PluginMethod;\nimport com.getcapacitor.annotation.CapacitorPlugin;\nimport java.util.Locale;\n@CapacitorPlugin(name = \"AndroidVoice\")\npublic class AndroidVoicePlugin extends Plugin {\n  private TextToSpeech tts;\n  private volatile boolean ready = false;\n  private volatile String pending = null;\n  @Override\n  public void load() {\n    tts = new TextToSpeech(getContext(), status -> {\n      if (status == TextToSpeech.SUCCESS) {\n        int r = tts.setLanguage(new Locale(\"vi\", \"VN\"));\n        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {\n          tts.setLanguage(Locale.getDefault());\n        }\n        tts.setSpeechRate(1.0f);\n        tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());\n        ready = true;\n        if (pending != null) {\n          String t = pending; pending = null;\n          tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, \"v\" + System.currentTimeMillis());\n        }\n      }\n    });\n  }\n  @PluginMethod\n  public void speak(PluginCall call) {\n    String text = call.getString(\"text\", \"\");\n    if (text != null && !text.trim().isEmpty()) {\n      if (tts != null && ready) {\n        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, \"v\" + System.currentTimeMillis());\n      } else {\n        pending = text;\n      }\n    }\n    call.resolve();\n  }\n  @PluginMethod\n  public void stop(PluginCall call) {\n    if (tts != null) tts.stop();\n    call.resolve();\n  }\n  @Override\n  protected void handleOnDestroy() {\n    if (tts != null) { tts.stop(); tts.shutdown(); }\n  }\n}\n");'
+          node -e 'require("fs").writeFileSync("android/app/src/main/java/com/laixe/duongtruong/MainActivity.java","package com.laixe.duongtruong;\nimport android.os.Bundle;\nimport android.view.WindowManager;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {\n  @Override\n  public void onCreate(Bundle s) {\n    registerPlugin(AndroidVoicePlugin.class);\n    super.onCreate(s);\n    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);\n  }\n}\n");'
 
       - name: Build Debug APK
         run: |
