@@ -9,10 +9,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -23,74 +23,22 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare web directory
+      - name: Prepare www folder
         run: |
           mkdir -p www
-          if [ -f "index.html" ] && [ ! -f "www/index.html" ]; then
-            cp index.html www/index.html
-          fi
-          if [ -f "manifest.json" ] && [ ! -f "www/manifest.json" ]; then
-            cp manifest.json www/manifest.json
-          fi
+          if [ -f "index.html" ]; then cp index.html www/index.html; fi
+          if [ -f "manifest.json" ]; then cp manifest.json www/manifest.json; fi
 
-      - name: Install dependencies & create Android project
+      - name: Install and Sync Capacitor
         run: |
           npm install --legacy-peer-deps
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
+          npx cap add android
           npx cap sync android
 
-      - name: Configure Android GPS permissions & Keep Screen On
+      - name: Configure GPS and Keep Screen On
         run: |
-          python3 - << 'EOF'
-          import os
-
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          with open(manifest_path, "r", encoding="utf-8") as f:
-              content = f.read()
-
-          perms = [
-              "android.permission.ACCESS_COARSE_LOCATION",
-              "android.permission.ACCESS_FINE_LOCATION",
-              "android.permission.WAKE_LOCK",
-              "android.permission.ACCESS_NETWORK_STATE",
-          ]
-          inject = [
-              '    <uses-permission android:name="' + p + '" />'
-              for p in perms
-              if p not in content
-          ]
-          if inject:
-              content = content.replace(
-                  "<application",
-                  "\n".join(inject) + "\n\n    <application",
-                  1,
-              )
-              with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(content)
-
-          main_act = "android/app/src/main/java/com/laixe/duongtruong/MainActivity.java"
-          if os.path.exists(main_act):
-              java_lines = [
-                  "package com.laixe.duongtruong;",
-                  "",
-                  "import android.os.Bundle;",
-                  "import android.view.WindowManager;",
-                  "import com.getcapacitor.BridgeActivity;",
-                  "",
-                  "public class MainActivity extends BridgeActivity {",
-                  "    @Override",
-                  "    public void onCreate(Bundle savedInstanceState) {",
-                  "        super.onCreate(savedInstanceState);",
-                  "        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);",
-                  "    }",
-                  "}",
-                  "",
-              ]
-              with open(main_act, "w", encoding="utf-8") as f:
-                  f.write("\n".join(java_lines))
-          EOF
+          node -e 'const fs=require("fs");const m="android/app/src/main/AndroidManifest.xml";let c=fs.readFileSync(m,"utf8");const p=["ACCESS_COARSE_LOCATION","ACCESS_FINE_LOCATION","WAKE_LOCK"].map(x=>"    <uses-permission android:name=\"android.permission."+x+"\" />").filter(x=>!c.includes(x)).join("\n");if(p)fs.writeFileSync(m,c.replace("<application",p+"\n    <application"));'
+          node -e 'const fs=require("fs");const j="android/app/src/main/java/com/laixe/duongtruong/MainActivity.java";if(fs.existsSync(j))fs.writeFileSync(j,"package com.laixe.duongtruong;\nimport android.os.Bundle;\nimport android.view.WindowManager;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {\n  @Override\n  public void onCreate(Bundle s) {\n    super.onCreate(s);\n    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);\n  }\n}\n");'
 
       - name: Build Debug APK
         run: |
@@ -98,6 +46,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
+          name: thi-duong-truong-gps-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
